@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090914"><title>Yohai Is a Dev</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">Y</span><span>Yohai <b>Is a Dev</b></span></a><nav><a href="#lobby">לובי</a><a href="#links">קישורים</a><a href="#projects">פרויקטים</a><a href="#about">אודות</a></nav><button class="outline" id="openAuth">התחברות</button></header>
+<main>
+<section class="hero"><div class="eyebrow"><span class="pulse"></span> הבית הדיגיטלי של יוחאי</div><h1>כל הדברים<br><span>במקום אחד.</span></h1><p>לובי קהילתי, קישורים שימושיים ופרויקטים מגניבים — בעיצוב כהה ונקי.</p><div class="hero-actions"><a class="primary" href="#links">גלה קישורים <span>←</span></a><button class="ghost" id="heroLogin">כניסה לחשבון</button></div><div class="hero-stats"><div><b id="linkCount">3</b><small>קישורים</small></div><div><b id="projectCount">2</b><small>פרויקטים</small></div><div><b>DEV</b><small>נבנה באהבה לקוד</small></div></div></section>
+<section class="section" id="lobby"><div class="section-head"><div><div class="eyebrow">COMMUNITY</div><h2>הלובי</h2></div><span class="tag">תצוגה ראשונית</span></div><div class="lobby-card"><div class="avatar">Y</div><div class="lobby-copy"><b>ברוכים הבאים ל־Yohai Is a Dev</b><p>כאן יופיעו משתמשים, צ'אט ופעילות קהילתית לאחר חיבור שרת מאובטח.</p></div><span class="online"><i></i> האתר באוויר</span></div></section>
+<section class="section" id="links"><div class="section-head"><div><div class="eyebrow">QUICK ACCESS</div><h2>קישורים מומלצים</h2></div><span class="tag">מצב הדגמה</span></div><div class="toolbar"><input id="search" placeholder="חיפוש קישור..." aria-label="חיפוש קישור"><button class="primary small" id="addLink">＋ הוסף קישור</button></div><div class="cards" id="cards"></div></section>
+<section class="section" id="projects"><div class="section-head"><div><div class="eyebrow">MY WORK</div><h2>פרויקטים</h2></div><button class="primary small" id="addProject">＋ הוסף פרויקט</button></div><div class="cards" id="projectsGrid"></div></section>
+<section class="section about" id="about"><div class="eyebrow">ABOUT</div><h2>נבנה בשביל ליצור.</h2><p>פלטפורמה אישית לקישורים, פרויקטים ורעיונות של יוחאי.</p></section>
+</main><footer><span>© 2026 Yohai Is a Dev</span><span>Made for creators <b>✦</b></span></footer>
+<dialog id="authDialog"><form method="dialog" class="dialog-card"><button class="x" aria-label="סגור">×</button><div class="eyebrow">YOUR SPACE</div><h2>ברוכים הבאים</h2><p>התחברות אמיתית והרשאות אדמין יופעלו אחרי חיבור שרת מאובטח.</p><label>שם משתמש<input placeholder="השם שלך" disabled></label><label>סיסמה<input type="password" placeholder="••••••••" disabled></label><button class="primary" disabled>התחברות (בקרוב)</button><small>זהו ממשק תצוגה בלבד — אין להזין כאן סיסמה אמיתית.</small></form></dialog>
+<div class="notice" id="notice" role="status"></div><script src="app.js"></script></body></html>
