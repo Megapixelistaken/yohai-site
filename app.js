@@ -81,5 +81,39 @@ $('authSubmit').onclick=async()=>{
  $('saveItem').onclick=async()=>{if(!admin())return;const title=$('itemName').value.trim(),url=$('itemUrl').value.trim(),description=$('itemDesc').value.trim();if(!title){say('itemMsg','צריך להוסיף כותרת.');return}const table=itemType==='projects'?'projects':'site_links';const {error}=await db.from(table).insert({title,url:url||null,description,created_by:user.id});if(error){say('itemMsg',error.message);return}$('itemDialog').close();await loadAll()};
  async function deleteItem(type,id){if(!admin()||!confirm('למחוק את הפריט?'))return;const {error}=await db.from(type==='projects'?'projects':'site_links').delete().eq('id',id);if(error)alert(error.message);else loadAll()}
  $('sendPost').onclick=async()=>{if(!user){alert('צריך להתחבר כדי לפרסם.');return}const body=$('postText').value.trim();if(!body)return;const {error}=await db.from('community_posts').insert({body,author_id:user.id});if(error)alert(error.message);else{$('postText').value='';loadPosts()}};
- (async()=>{if(db){await refreshAccount();await loadAll();db.auth.onAuthStateChange(()=>setTimeout(async()=>{await refreshAccount();await loadAll()},0))}else configWarning()})();
+ (async()=>{if(db){await refreshAccount();await loadAll();db.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    setTimeout(async () => {
+      const newPassword = prompt('Enter your new password:');
+
+      if (!newPassword) {
+        alert('Password reset cancelled.');
+        return;
+      }
+
+      if (newPassword.length < 8) {
+        alert('Password must contain at least 8 characters.');
+        return;
+      }
+
+      const { error } = await db.auth.updateUser({
+        password: newPassword
+      });
+
+      if (error) {
+        alert('Password update failed: ' + error.message);
+        return;
+      }
+
+      alert('Password updated successfully! You can now log in.');
+      await db.auth.signOut();
+      await refreshAccount();
+    }, 100);
+  }
+
+  setTimeout(async () => {
+    await refreshAccount();
+    await loadAll();
+  }, 0);
+});}else configWarning()})();
 })();
