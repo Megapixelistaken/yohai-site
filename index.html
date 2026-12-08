@@ -1,15 +1,21 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090914"><title>Yohai Is a Dev</title><link rel="stylesheet" href="style.css"></head>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yohai Is a Dev</title><link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script><script defer src="app.js"></script>
+</head>
 <body>
-<div class="glow g1"></div><div class="glow g2"></div>
-<header class="topbar"><a class="brand" href="#"><span class="brand-mark">Y</span><span>Yohai <b>Is a Dev</b></span></a><nav><a href="#lobby">לובי</a><a href="#links">קישורים</a><a href="#projects">פרויקטים</a><a href="#about">אודות</a></nav><button class="outline" id="openAuth">התחברות</button></header>
-<main>
-<section class="hero"><div class="eyebrow"><span class="pulse"></span> הבית הדיגיטלי של יוחאי</div><h1>כל הדברים<br><span>במקום אחד.</span></h1><p>לובי קהילתי, קישורים שימושיים ופרויקטים מגניבים — בעיצוב כהה ונקי.</p><div class="hero-actions"><a class="primary" href="#links">גלה קישורים <span>←</span></a><button class="ghost" id="heroLogin">כניסה לחשבון</button></div><div class="hero-stats"><div><b id="linkCount">3</b><small>קישורים</small></div><div><b id="projectCount">2</b><small>פרויקטים</small></div><div><b>DEV</b><small>נבנה באהבה לקוד</small></div></div></section>
-<section class="section" id="lobby"><div class="section-head"><div><div class="eyebrow">COMMUNITY</div><h2>הלובי</h2></div><span class="tag">תצוגה ראשונית</span></div><div class="lobby-card"><div class="avatar">Y</div><div class="lobby-copy"><b>ברוכים הבאים ל־Yohai Is a Dev</b><p>כאן יופיעו משתמשים, צ'אט ופעילות קהילתית לאחר חיבור שרת מאובטח.</p></div><span class="online"><i></i> האתר באוויר</span></div></section>
-<section class="section" id="links"><div class="section-head"><div><div class="eyebrow">QUICK ACCESS</div><h2>קישורים מומלצים</h2></div><span class="tag">מצב הדגמה</span></div><div class="toolbar"><input id="search" placeholder="חיפוש קישור..." aria-label="חיפוש קישור"><button class="primary small" id="addLink">＋ הוסף קישור</button></div><div class="cards" id="cards"></div></section>
-<section class="section" id="projects"><div class="section-head"><div><div class="eyebrow">MY WORK</div><h2>פרויקטים</h2></div><button class="primary small" id="addProject">＋ הוסף פרויקט</button></div><div class="cards" id="projectsGrid"></div></section>
-<section class="section about" id="about"><div class="eyebrow">ABOUT</div><h2>נבנה בשביל ליצור.</h2><p>פלטפורמה אישית לקישורים, פרויקטים ורעיונות של יוחאי.</p></section>
-</main><footer><span>© 2026 Yohai Is a Dev</span><span>Made for creators <b>✦</b></span></footer>
-<dialog id="authDialog"><form method="dialog" class="dialog-card"><button class="x" aria-label="סגור">×</button><div class="eyebrow">YOUR SPACE</div><h2>ברוכים הבאים</h2><p>התחברות אמיתית והרשאות אדמין יופעלו אחרי חיבור שרת מאובטח.</p><label>שם משתמש<input placeholder="השם שלך" disabled></label><label>סיסמה<input type="password" placeholder="••••••••" disabled></label><button class="primary" disabled>התחברות (בקרוב)</button><small>זהו ממשק תצוגה בלבד — אין להזין כאן סיסמה אמיתית.</small></form></dialog>
-<div class="notice" id="notice" role="status"></div><script src="app.js"></script></body></html>
+<header class="top"><a class="brand" href="#home">YOHAl <span>IS A DEV</span></a><nav><a href="#projects">פרויקטים</a><a href="#links">אתרים</a><a href="#community">קהילה</a></nav><div id="account"><button id="openAuth" class="btn">התחברות</button></div></header>
+<main id="home">
+<section class="hero"><div class="eyebrow">DEVELOP • CREATE • SHARE</div><h1>בונים את <span>הדבר הבא.</span></h1><p>הבית של הפרויקטים, האתרים והיצירות של הקהילה.</p><a class="btn primary" href="#projects">גלו פרויקטים <span>↙</span></a><div class="hero-mark">Y.</div></section>
+<section id="projects" class="section"><div class="section-head"><div><small>01 / SHOWCASE</small><h2>פרויקטים</h2></div><button class="btn admin-only" data-add="projects">+ פרויקט חדש</button></div><div id="projectsGrid" class="grid"></div></section>
+<section id="links" class="section"><div class="section-head"><div><small>02 / THE WEB</small><h2>אתרים מומלצים</h2></div><button class="btn admin-only" data-add="links">+ הוסף אתר</button></div><div id="linksGrid" class="grid"></div></section>
+<section id="community" class="section"><div class="section-head"><div><small>03 / COMMUNITY</small><h2>לוח הקהילה</h2></div></div><div class="postbox"><textarea id="postText" placeholder="מה חדש? שתפו את הקהילה..."></textarea><button id="sendPost" class="btn primary">פרסום</button></div><div id="posts" class="posts"></div></section>
+<section class="section about"><small>ABOUT</small><h2>מקום אחד. רעיונות בלי סוף.</h2><p>Yohai Is a Dev הוא מקום לשתף פרויקטים, לגלות אתרים ולבנות דברים ביחד.</p></section>
+</main>
+<footer>© <span id="year"></span> Yohai Is a Dev <span>— נבנה ביצירתיות.</span></footer>
+<dialog id="authDialog"><form method="dialog" class="dialog-card"><button class="x" value="cancel">×</button><small>WELCOME BACK</small><h2 id="authTitle">התחברות</h2><input id="email" type="email" placeholder="כתובת אימייל" required><input id="password" type="password" placeholder="סיסמה" required minlength="6"><input id="username" placeholder="שם משתמש (בהרשמה)" maxlength="24"><div class="actions"><button id="authSubmit" class="btn primary" type="button">התחברות</button><button id="toggleAuth" class="linkbtn" type="button">אין לך חשבון? הרשמה</button></div><p id="authMsg" class="msg"></p></form></dialog>
+<dialog id="itemDialog"><form method="dialog" class="dialog-card"><button class="x" value="cancel">×</button><small>NEW CONTENT</small><h2 id="itemTitle">הוספת פריט</h2><input id="itemName" placeholder="כותרת" required><input id="itemUrl" placeholder="קישור (https://...)" type="url"><textarea id="itemDesc" placeholder="תיאור קצר"></textarea><button id="saveItem" class="btn primary" type="button">שמירה</button><p id="itemMsg" class="msg"></p></form></dialog>
+</body></html>
