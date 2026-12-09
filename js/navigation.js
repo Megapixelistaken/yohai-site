@@ -1,7 +1,7 @@
 
 /**
  * Yohai Is a Dev
- * Navigation System
+ * Navigation System — Fixed
  */
 
 import { getAuthState } from './auth.js';
@@ -20,7 +20,10 @@ const PAGE_TITLES = {
 let currentPage = 'home';
 
 function getPageElement(page) {
-  return document.getElementById(`page-${page}`);
+  return (
+    document.getElementById(`page-${page}`) ||
+    document.getElementById(`view-${page}`)
+  );
 }
 
 function closeSidebar() {
@@ -31,6 +34,14 @@ function closeSidebar() {
     ?.setAttribute('aria-expanded', 'false');
 }
 
+function showToast(message, type = 'error') {
+  window.dispatchEvent(
+    new CustomEvent('toast:show', {
+      detail: { message, type }
+    })
+  );
+}
+
 export function navigateTo(page) {
   if (!PAGE_TITLES[page]) {
     console.warn(`Unknown page: ${page}`);
@@ -39,12 +50,12 @@ export function navigateTo(page) {
 
   const auth = getAuthState();
 
-  if (page === 'profile' && !auth.isLoggedIn) {
+  if (page === 'profile' && !auth?.isLoggedIn) {
     window.dispatchEvent(new CustomEvent('auth:required'));
     return false;
   }
 
-  if (page === 'admin' && !auth.isStaff) {
+  if (page === 'admin' && !auth?.isStaff) {
     window.dispatchEvent(new CustomEvent('auth:forbidden'));
     return false;
   }
@@ -52,11 +63,15 @@ export function navigateTo(page) {
   const target = getPageElement(page);
 
   if (!target) {
-    console.error(`Page element not found: page-${page}`);
+    console.error(
+      `Page element not found. Tried page-${page} and view-${page}`
+    );
     return false;
   }
 
-  document.querySelectorAll('[id^="page-"]').forEach((element) => {
+  document.querySelectorAll(
+    '[id^="page-"], [id^="view-"]'
+  ).forEach((element) => {
     element.hidden = true;
     element.classList.remove('active');
   });
@@ -133,6 +148,7 @@ export function initializeNavigation() {
 
       window.setTimeout(() => {
         document.getElementById('project-search')?.focus();
+        document.getElementById('projects-search-input')?.focus();
       }, 100);
     });
 
@@ -141,22 +157,20 @@ export function initializeNavigation() {
       closeSidebar();
     }
 
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === 'k'
+    ) {
       event.preventDefault();
       navigateTo('projects');
+
       document.getElementById('project-search')?.focus();
+      document.getElementById('projects-search-input')?.focus();
     }
   });
 
   window.addEventListener('auth:forbidden', () => {
-    window.dispatchEvent(
-      new CustomEvent('toast:show', {
-        detail: {
-          message: 'You do not have permission to access this page.',
-          type: 'error'
-        }
-      })
-    );
+    showToast('You do not have permission to access this page.');
   });
 
   navigateTo('home');
