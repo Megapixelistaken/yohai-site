@@ -1,6 +1,15 @@
-window.APP_CONFIG = {
+
+/*
+ * Yohai Is a Dev
+ * Supabase public configuration
+ *
+ * IMPORTANT:
+ * Never put your service_role key here.
+ */
+
+export const SUPABASE_CONFIG = {
   SUPABASE_URL: "https://okkalzqrtusospewbggc.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_1xvdnvhNgtQYsQW6QazmWA_pRFTB0wL",
-  DEFAULT_SITE_TITLE: "Yohai Is a Dev",
-  DEFAULT_SITE_DESCRIPTION: "A place for projects, experiments, games and things worth sharing."
+
+  // Replace with your Supabase publishable key
+  SUPABASE_ANON_KEY: "YOUR_SUPABASE_PUBLISHABLE_KEY"
 };
