@@ -1,104 +1,139 @@
-/* ==========================================================================
-   RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
-   ========================================================================== */
 
-@media (max-width: 1080px) {
-  .hero-card {
-    grid-template-columns: 1fr;
-    padding: 26px;
+/* =========================================
+   YOHAI IS A DEV — RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1200px) {
+  .main-content {
+    padding-right: 25px;
+    padding-left: 25px;
   }
 
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .home-dual-grid,
-  .profile-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-sidebar {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-
-  .admin-tab-btn {
-    white-space: nowrap;
+  .hero-section {
+    min-height: 320px;
   }
 }
 
-@media (max-width: 768px) {
-  .mobile-only {
-    display: inline-flex;
-  }
-
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    transform: translateX(-105%);
-    background: #060b19;
-  }
-
-  .sidebar.open {
-    transform: translateX(0);
-  }
-
-  .sidebar-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 16, 0.75);
-    z-index: 35;
-  }
-
-  .top-navbar {
-    padding: 0 14px;
-  }
-
-  #quick-search-btn {
-    display: none;
-  }
-
-  .content-area {
-    padding: 18px 14px;
-  }
-
-  .hero-title {
-    font-size: 2rem;
-  }
-
+@media (max-width: 900px) {
   .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-decoration {
+    transform: scale(.8);
+  }
+}
+
+@media (max-width: 650px) {
+  .main-content {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .topbar {
+    gap: 10px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .topbar-actions .btn {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .hero-section {
+    padding: 24px 20px;
+  }
+
+  .hero-content h2 {
+    font-size: clamp(36px, 10vw, 48px);
+  }
+
+  .hero-content p {
+    font-size: 12px;
+  }
+
+  .page-intro h2 {
+    font-size: 25px;
+  }
+
+  .section-heading {
+    margin-top: 28px;
+  }
+
+  .section-heading h2 {
+    font-size: 19px;
+  }
+
+  .admin-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 8px;
+  }
+
+  .admin-tab {
+    flex-shrink: 0;
+  }
+
+  .profile-card {
+    padding: 22px 15px;
+  }
+
+  .modal-content {
+    padding: 22px 17px;
+  }
+
+  .app-footer {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .topbar-label {
+    font-size: 8px;
+  }
+
+  .topbar h1 {
+    font-size: 14px;
+  }
+
+  .icon-btn {
+    width: 35px;
+    height: 35px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .stats-grid,
+  .projects-grid,
+  .games-grid {
     grid-template-columns: 1fr;
   }
 
-  .memory-grid {
-    grid-template-columns: repeat(4, 64px);
-    gap: 8px;
+  .stat-card {
+    min-height: 100px;
   }
 
-  .mem-card {
-    width: 64px;
-    height: 64px;
+  .profile-stats {
+    gap: 25px;
   }
+}
 
-  .ttt-board {
-    grid-template-columns: repeat(3, 80px);
-  }
-
-  .ttt-cell {
-    width: 80px;
-    height: 80px;
-  }
-
-  .toast-container {
-    left: 14px;
-    right: 14px;
-    bottom: 14px;
-    max-width: none;
+@media (hover: none) {
+  .project-card:hover,
+  .game-card:hover {
+    transform: none;
   }
 }
