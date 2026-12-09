@@ -1,65 +1,137 @@
-// ==========================================================================
-// USER LOCAL PREFERENCES & VISUAL SETTINGS
-// ==========================================================================
+
+/**
+ * Yohai Is a Dev
+ * User Settings System
+ */
 
 import { showToast } from './notifications.js';
 
 const STORAGE_KEY = 'yohai_dev_preferences';
 
-const defaultPrefs = {
+const DEFAULT_SETTINGS = {
   neonGlow: true,
   liveTicker: true,
   compactCards: false
 };
 
-export function applyPreferences(prefs) {
-  document.body.classList.toggle('no-glow', !prefs.neonGlow);
-  document.body.classList.toggle('hide-ticker', !prefs.liveTicker);
-  document.body.classList.toggle('compact-cards', Boolean(prefs.compactCards));
+let currentSettings = { ...DEFAULT_SETTINGS };
 
-  const glowEl = document.getElementById('pref-neon-glow');
-  const tickerEl = document.getElementById('pref-live-ticker');
-  const compactEl = document.getElementById('pref-compact-mode');
-
-  if (glowEl) glowEl.checked = Boolean(prefs.neonGlow);
-  if (tickerEl) tickerEl.checked = Boolean(prefs.liveTicker);
-  if (compactEl) compactEl.checked = Boolean(prefs.compactCards);
-}
-
-export function initSettingsModule() {
-  let prefs = { ...defaultPrefs };
+function loadSettings() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (saved) prefs = { ...prefs, ...saved };
-  } catch {
-    // ignore malformed localStorage
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      currentSettings = {
+        ...DEFAULT_SETTINGS,
+        ...parsed
+      };
+    }
+  } catch (error) {
+    console.error('Could not load settings:', error);
+    currentSettings = { ...DEFAULT_SETTINGS };
   }
 
-  applyPreferences(prefs);
+  return currentSettings;
+}
 
-  const saveAndApply = () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-    applyPreferences(prefs);
+function saveSettings() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(currentSettings)
+    );
+  } catch (error) {
+    console.error('Could not save settings:', error);
+    showToast('Could not save your settings.', 'error');
+  }
+}
+
+export function getSettings() {
+  return { ...currentSettings };
+}
+
+export function applyPreferences(settings = currentSettings) {
+  document.body.classList.toggle(
+    'no-glow',
+    !settings.neonGlow
+  );
+
+  document.body.classList.toggle(
+    'hide-ticker',
+    !settings.liveTicker
+  );
+
+  document.body.classList.toggle(
+    'compact-cards',
+    settings.compactCards
+  );
+}
+
+export function updateSetting(key, value) {
+  if (!Object.prototype.hasOwnProperty.call(
+    DEFAULT_SETTINGS,
+    key
+  )) {
+    console.warn(`Unknown setting: ${key}`);
+    return;
+  }
+
+  currentSettings[key] = Boolean(value);
+
+  saveSettings();
+  applyPreferences();
+
+  window.dispatchEvent(
+    new CustomEvent('settings:changed', {
+      detail: getSettings()
+    })
+  );
+}
+
+export function resetSettings() {
+  currentSettings = { ...DEFAULT_SETTINGS };
+
+  saveSettings();
+  applyPreferences();
+  updateControls();
+
+  showToast('Settings restored to default.', 'success');
+}
+
+function updateControls() {
+  const controls = {
+    neonGlow: 'setting-neon-glow',
+    liveTicker: 'setting-live-ticker',
+    compactCards: 'setting-compact-cards'
   };
 
-  document.getElementById('pref-neon-glow')?.addEventListener('change', (e) => {
-    prefs.neonGlow = e.target.checked;
-    saveAndApply();
-  });
+  Object.entries(controls).forEach(([key, id]) => {
+    const element = document.getElementById(id);
 
-  document.getElementById('pref-live-ticker')?.addEventListener('change', (e) => {
-    prefs.liveTicker = e.target.checked;
-    saveAndApply();
+    if (element) {
+      element.checked = currentSettings[key];
+    }
   });
+}
 
-  document.getElementById('pref-compact-mode')?.addEventListener('change', (e) => {
-    prefs.compactCards = e.target.checked;
-    saveAndApply();
-  });
+export function initializeSettings() {
+  loadSettings();
+  applyPreferences();
+  updateControls();
 
-  document.getElementById('reset-local-prefs-btn')?.addEventListener('click', () => {
-    prefs = { ...defaultPrefs };
-    saveAndApply();
-    showToast('Local visual preferences reset to defaults.', 'info');
+  const controls = {
+    neonGlow: 'setting-neon-glow',
+    liveTicker: 'setting-live-ticker',
+    compactCards: 'setting-compact-cards'
+  };
+
+  Object.entries(controls).forEach(([key, id]) => {
+    const element = document.getElementById(id);
+
+    element?.addEventListener('change', () => {
+      updateSetting(key, element.checked);
+    });
   });
 }
