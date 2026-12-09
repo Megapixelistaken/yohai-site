@@ -1,105 +1,96 @@
-// ==========================================================================
-// NOTIFICATIONS & CONFIRMATION MODAL SERVICE
-// ==========================================================================
 
-export function showToast(message, type = 'info', duration = 4000) {
-  const container = document.getElementById('toast-container');
-  if (!container) return;
+/**
+ * Yohai Is a Dev
+ * Notification System
+ */
+
+const TOAST_DURATION = 3500;
+
+function getToastContainer() {
+  let container = document.getElementById('toast-container');
+
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toast-container';
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+  }
+
+  return container;
+}
+
+export function showToast(message, type = 'info', duration = TOAST_DURATION) {
+  const container = getToastContainer();
+
+  const allowedTypes = ['success', 'error', 'warning', 'info'];
+  const safeType = allowedTypes.includes(type) ? type : 'info';
 
   const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
+  toast.className = `toast toast-${safeType}`;
+  toast.setAttribute('role', 'status');
 
   const icons = {
-    success: '✅',
-    error: '❌',
-    warning: '⚠️',
-    info: '💠'
+    success: '✓',
+    error: '✕',
+    warning: '⚠',
+    info: 'ⓘ'
   };
 
-  const iconSpan = document.createElement('span');
-  iconSpan.textContent = icons[type] || icons.info;
+  const icon = document.createElement('span');
+  icon.className = 'toast-icon';
+  icon.textContent = icons[safeType];
 
-  const textSpan = document.createElement('span');
-  textSpan.style.flex = '1';
-  textSpan.textContent = message;
+  const text = document.createElement('span');
+  text.className = 'toast-message';
+  text.textContent = String(message);
 
-  const closeBtn = document.createElement('button');
-  closeBtn.className = 'icon-btn';
-  closeBtn.style.width = '24px';
-  closeBtn.style.height = '24px';
-  closeBtn.textContent = '✕';
-  closeBtn.setAttribute('aria-label', 'Dismiss notification');
-  closeBtn.onclick = () => toast.remove();
+  const closeButton = document.createElement('button');
+  closeButton.className = 'toast-close';
+  closeButton.type = 'button';
+  closeButton.textContent = '×';
+  closeButton.setAttribute('aria-label', 'Close notification');
 
-  toast.append(iconSpan, textSpan, closeBtn);
+  closeButton.addEventListener('click', () => {
+    removeToast(toast);
+  });
+
+  toast.append(icon, text, closeButton);
   container.appendChild(toast);
 
-  if (duration > 0) {
-    setTimeout(() => {
-      if (toast.parentNode) {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(20px)';
-        toast.style.transition = 'all 0.2s ease';
-        setTimeout(() => toast.remove(), 220);
-      }
-    }, duration);
-  }
+  const timeout = window.setTimeout(() => {
+    removeToast(toast);
+  }, Math.max(1000, duration));
+
+  toast.dataset.timeout = String(timeout);
+
+  return toast;
 }
 
-export function showConfirmDialog({ title = 'Confirm Action', message = 'Are you sure?', confirmText = 'Confirm' }) {
-  return new Promise((resolve) => {
-    const modal = document.getElementById('confirm-modal');
-    const titleEl = document.getElementById('confirm-modal-title');
-    const msgEl = document.getElementById('confirm-modal-message');
-    const acceptBtn = document.getElementById('confirm-accept-btn');
-    const cancelBtn = document.getElementById('confirm-cancel-btn');
+function removeToast(toast) {
+  if (!toast || !toast.isConnected) return;
 
-    if (!modal || !acceptBtn || !cancelBtn) {
-      resolve(window.confirm(message));
-      return;
-    }
+  const timeout = Number(toast.dataset.timeout);
+  if (timeout) window.clearTimeout(timeout);
 
-    titleEl.textContent = title;
-    msgEl.textContent = message;
-    acceptBtn.textContent = confirmText;
-    modal.classList.remove('hidden');
+  toast.classList.add('toast-leaving');
 
-    const cleanup = (result) => {
-      modal.classList.add('hidden');
-      acceptBtn.onclick = null;
-      cancelBtn.onclick = null;
-      resolve(result);
-    };
-
-    acceptBtn.onclick = () => cleanup(true);
-    cancelBtn.onclick = () => cleanup(false);
-  });
+  window.setTimeout(() => {
+    toast.remove();
+  }, 250);
 }
 
-export function escapeHtml(str) {
-  if (str === null || str === undefined) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+export function showSuccess(message) {
+  return showToast(message, 'success');
 }
 
-export function formatRelativeDate(isoString) {
-  if (!isoString) return 'Unknown date';
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return 'Unknown date';
+export function showError(message) {
+  return showToast(message, 'error');
+}
 
-  const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
-  if (diffSec < 60) return 'Just now';
-  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-  if (diffSec < 604800) return `${Math.floor(diffSec / 86400)}d ago`;
+export function showWarning(message) {
+  return showToast(message, 'warning');
+}
 
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  });
+export function showInfo(message) {
+  return showToast(message, 'info');
 }
