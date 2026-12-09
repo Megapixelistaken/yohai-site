@@ -1,574 +1,560 @@
-// ==========================================================================
-// CYBER ARCADE — 6 COMPLETE PLAYABLE MINI GAMES (KEYBOARD & TOUCH)
-// ==========================================================================
+
+/**
+ * Yohai Is a Dev
+ * Six Playable Mini Games
+ */
 
 let currentGameId = null;
 let activeCleanup = null;
 
 const GAME_META = {
-  snake: {
-    title: 'Neon Snake',
-    icon: '🐍',
-    instructions: 'Use Arrow Keys, WASD, or the on-screen D-Pad to steer the cyber snake. Collect cyan energy nodes to grow and score points. Avoid walls and your own trail!'
-  },
-  tictactoe: {
-    title: 'Tic Tac Toe AI',
-    icon: '✕○',
-    instructions: 'You play as X (Neon Cyan). Click or tap any open cell on the 3×3 grid to align three marks horizontally, vertically, or diagonally before the AI (O) does.'
-  },
-  memory: {
-    title: 'Memory Match',
-    icon: '❖',
-    instructions: 'Flip two cards at a time to uncover matching cyber symbols. Clear all 8 pairs in the lowest number of moves.'
-  },
-  reaction: {
-    title: 'Reaction Test',
-    icon: '⚡',
-    instructions: 'Click/tap the pad to start. Wait while the pad is RED. As soon as it flashes NEON GREEN, click/tap as fast as possible!'
-  },
-  guessing: {
-    title: 'Number Guessing',
-    icon: '🔢',
-    instructions: 'The system has generated a secret integer between 1 and 100. Enter your guesses and follow the HIGH / LOW telemetry to crack the code.'
-  },
-  clickspeed: {
-    title: 'Click Speed Test',
-    icon: '🖱️',
-    instructions: 'Click or tap the target zone as rapidly as possible for 5.0 seconds. Your score is measured in Clicks Per Second (CPS).'
-  }
+  snake: { title: 'Neon Snake', icon: '🐍' },
+  memory: { title: 'Memory Match', icon: '🧠' },
+  reaction: { title: 'Reaction Test', icon: '⚡' },
+  clicker: { title: 'Cyber Clicker', icon: '🖱️' },
+  breakout: { title: 'Neon Breakout', icon: '🧱' },
+  tictactoe: { title: 'Tic Tac Toe', icon: '❌' }
 };
 
-function getStoredScore(key, fallback) {
-  const val = localStorage.getItem(`yohai_game_${key}`);
-  return val !== null ? val : fallback;
+function getElement(id) {
+  return document.getElementById(id);
 }
 
-function setStoredScore(key, val) {
-  localStorage.setItem(`yohai_game_${key}`, String(val));
-  refreshArcadeBadges();
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
 }
 
-function refreshArcadeBadges() {
-  const snakeEl = document.getElementById('best-score-snake');
-  const tttEl = document.getElementById('best-score-tictactoe');
-  const memEl = document.getElementById('best-score-memory');
-  const reactEl = document.getElementById('best-score-reaction');
-  const guessEl = document.getElementById('best-score-guessing');
-  const cpsEl = document.getElementById('best-score-clickspeed');
+function getGameContainer() {
+  return getElement('game-container');
+}
 
-  if (snakeEl) snakeEl.textContent = getStoredScore('snake', '0');
-  if (tttEl) tttEl.textContent = getStoredScore('tictactoe', '0');
-  if (memEl) memEl.textContent = getStoredScore('memory', '--');
-  if (reactEl) reactEl.textContent = getStoredScore('reaction', '--');
-  if (guessEl) guessEl.textContent = getStoredScore('guessing', '--');
-  if (cpsEl) cpsEl.textContent = getStoredScore('clickspeed', '0.0');
+function addButton(parent, label, callback) {
+  const button = createElement('button', 'game-button', label);
+  button.type = 'button';
+  button.addEventListener('click', callback);
+  parent.appendChild(button);
+  return button;
+}
+
+function setGameTitle() {
+  const title = getElement('game-player-title');
+  if (title && currentGameId) {
+    title.textContent = GAME_META[currentGameId].title;
+  }
+}
+
+function startGame(id) {
+  stopCurrentGame();
+
+  if (!GAME_META[id]) return;
+
+  const container = getGameContainer();
+  const player = getElement('game-player');
+
+  if (!container || !player) return;
+
+  currentGameId = id;
+  player.hidden = false;
+  container.replaceChildren();
+
+  setGameTitle();
+
+  const cleanup = {
+    snake: startSnake,
+    memory: startMemory,
+    reaction: startReaction,
+    clicker: startClicker,
+    breakout: startBreakout,
+    tictactoe: startTicTacToe
+  }[id](container);
+
+  activeCleanup = typeof cleanup === 'function' ? cleanup : null;
 }
 
 function stopCurrentGame() {
-  if (typeof activeCleanup === 'function') {
+  if (activeCleanup) {
     activeCleanup();
     activeCleanup = null;
   }
-}
 
-function openGameStage(gameId) {
-  stopCurrentGame();
-  currentGameId = gameId;
-  const meta = GAME_META[gameId];
-  if (!meta) return;
+  const container = getGameContainer();
+  if (container) container.replaceChildren();
 
-  document.getElementById('games-hub-grid')?.classList.add('hidden');
-  document.getElementById('game-stage-container')?.classList.remove('hidden');
+  const player = getElement('game-player');
+  if (player) player.hidden = true;
 
-  document.getElementById('active-game-title').textContent = meta.title;
-  document.getElementById('game-start-icon').textContent = meta.icon;
-  document.getElementById('game-start-heading').textContent = meta.title;
-  document.getElementById('game-instructions-text').textContent = meta.instructions;
-  document.getElementById('game-status-text').textContent = 'READY';
-  document.getElementById('game-score-text').textContent = '0';
-
-  document.getElementById('game-start-screen').classList.remove('hidden');
-  document.getElementById('game-play-area').classList.add('hidden');
-  document.getElementById('game-over-screen').classList.add('hidden');
-}
-
-function returnToArcadeHub() {
-  stopCurrentGame();
   currentGameId = null;
-  document.getElementById('game-stage-container')?.classList.add('hidden');
-  document.getElementById('games-hub-grid')?.classList.remove('hidden');
 }
 
-function finishGame(summaryText, finalScoreDisplay) {
-  stopCurrentGame();
-  document.getElementById('game-status-text').textContent = 'FINISHED';
-  if (finalScoreDisplay !== undefined) {
-    document.getElementById('game-score-text').textContent = String(finalScoreDisplay);
-  }
-  document.getElementById('game-play-area').classList.add('hidden');
-  document.getElementById('game-over-summary').textContent = summaryText;
-  document.getElementById('game-over-screen').classList.remove('hidden');
-}
+function startSnake(container) {
+  const board = createElement('div', 'snake-board');
+  const score = createElement('p', 'game-score', 'Score: 0');
+  const restart = addButton(container, 'Restart', () => startGame('snake'));
 
-function startActiveGame() {
-  if (!currentGameId) return;
-  stopCurrentGame();
+  container.append(score, board, restart);
 
-  const playArea = document.getElementById('game-play-area');
-  playArea.innerHTML = '';
-  document.getElementById('game-start-screen').classList.add('hidden');
-  document.getElementById('game-over-screen').classList.add('hidden');
-  playArea.classList.remove('hidden');
-  document.getElementById('game-status-text').textContent = 'PLAYING';
+  const size = 12;
+  let snake = [{ x: 5, y: 5 }];
+  let food = { x: 8, y: 8 };
+  let direction = { x: 1, y: 0 };
+  let nextDirection = { x: 1, y: 0 };
+  let points = 0;
+  let alive = true;
 
-  switch (currentGameId) {
-    case 'snake':
-      launchSnake(playArea);
-      break;
-    case 'tictactoe':
-      launchTicTacToe(playArea);
-      break;
-    case 'memory':
-      launchMemoryMatch(playArea);
-      break;
-    case 'reaction':
-      launchReactionTest(playArea);
-      break;
-    case 'guessing':
-      launchNumberGuessing(playArea);
-      break;
-    case 'clickspeed':
-      launchClickSpeed(playArea);
-      break;
-  }
-}
-
-/* ==================== 1. NEON SNAKE ==================== */
-function launchSnake(container) {
-  const size = 320;
-  const grid = 16;
-  const cells = size / grid;
-
-  container.innerHTML = `
-    <canvas id="snake-canvas" width="${size}" height="${size}"></canvas>
-    <div class="touch-dpad" aria-label="Touch Controls">
-      <div></div>
-      <button class="btn btn-ghost btn-sm" data-dir="UP">▲</button>
-      <div></div>
-      <button class="btn btn-ghost btn-sm" data-dir="LEFT">◀</button>
-      <button class="btn btn-ghost btn-sm" data-dir="DOWN">▼</button>
-      <button class="btn btn-ghost btn-sm" data-dir="RIGHT">▶</button>
-    </div>
-  `;
-
-  const canvas = document.getElementById('snake-canvas');
-  const ctx = canvas.getContext('2d');
-
-  let snake = [
-    { x: 10, y: 10 },
-    { x: 9, y: 10 },
-    { x: 8, y: 10 }
-  ];
-  let dx = 1;
-  let dy = 0;
-  let nextDx = 1;
-  let nextDy = 0;
-  let score = 0;
-  let food = spawnFood();
-
-  function spawnFood() {
-    let pos;
+  function placeFood() {
     do {
-      pos = {
-        x: Math.floor(Math.random() * cells),
-        y: Math.floor(Math.random() * cells)
+      food = {
+        x: Math.floor(Math.random() * size),
+        y: Math.floor(Math.random() * size)
       };
-    } while (snake.some((s) => s.x === pos.x && s.y === pos.y));
-    return pos;
+    } while (snake.some((part) =>
+      part.x === food.x && part.y === food.y
+    ));
   }
 
-  function setDirection(dir) {
-    if (dir === 'UP' && dy === 0) { nextDx = 0; nextDy = -1; }
-    if (dir === 'DOWN' && dy === 0) { nextDx = 0; nextDy = 1; }
-    if (dir === 'LEFT' && dx === 0) { nextDx = -1; nextDy = 0; }
-    if (dir === 'RIGHT' && dx === 0) { nextDx = 1; nextDy = 0; }
-  }
+  function draw() {
+    board.replaceChildren();
 
-  const keyHandler = (e) => {
-    const key = e.key.toLowerCase();
-    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) {
-      e.preventDefault();
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const cell = createElement('div', 'snake-cell');
+
+        if (snake.some((part) => part.x === x && part.y === y)) {
+          cell.classList.add('snake-body');
+        }
+
+        if (food.x === x && food.y === y) {
+          cell.classList.add('snake-food');
+        }
+
+        board.appendChild(cell);
+      }
     }
-    if (key === 'arrowup' || key === 'w') setDirection('UP');
-    if (key === 'arrowdown' || key === 's') setDirection('DOWN');
-    if (key === 'arrowleft' || key === 'a') setDirection('LEFT');
-    if (key === 'arrowright' || key === 'd') setDirection('RIGHT');
-  };
+  }
 
-  window.addEventListener('keydown', keyHandler);
-  container.querySelectorAll('[data-dir]').forEach((btn) => {
-    btn.addEventListener('click', () => setDirection(btn.dataset.dir));
-  });
+  function tick() {
+    if (!alive) return;
 
-  const interval = setInterval(() => {
-    dx = nextDx;
-    dy = nextDy;
-    const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+    direction = nextDirection;
 
-    // Wall or self collision
+    const head = {
+      x: snake[0].x + direction.x,
+      y: snake[0].y + direction.y
+    };
+
+    const ate = head.x === food.x && head.y === food.y;
+
+    const collisionBody = ate ? snake : snake.slice(0, -1);
+
     if (
-      head.x < 0 ||
-      head.x >= cells ||
-      head.y < 0 ||
-      head.y >= cells ||
-      snake.some((seg) => seg.x === head.x && seg.y === head.y)
+      head.x < 0 || head.y < 0 ||
+      head.x >= size || head.y >= size ||
+      collisionBody.some((part) =>
+        part.x === head.x && part.y === head.y
+      )
     ) {
-      const best = Number(getStoredScore('snake', 0));
-      if (score > best) setStoredScore('snake', score);
-      finishGame(`You scored ${score} points! Best: ${Math.max(score, best)}.`, score);
+      alive = false;
+      score.textContent = `Game Over! Score: ${points}`;
       return;
     }
 
     snake.unshift(head);
-    if (head.x === food.x && head.y === food.y) {
-      score += 10;
-      document.getElementById('game-score-text').textContent = String(score);
-      food = spawnFood();
+
+    if (ate) {
+      points++;
+      score.textContent = `Score: ${points}`;
+      placeFood();
     } else {
       snake.pop();
     }
 
-    // Render
-    ctx.fillStyle = '#03060e';
-    ctx.fillRect(0, 0, size, size);
+    draw();
+  }
 
-    // Food
-    ctx.fillStyle = '#a855f7';
-    ctx.shadowColor = '#a855f7';
-    ctx.shadowBlur = 10;
-    ctx.fillRect(food.x * grid + 2, food.y * grid + 2, grid - 4, grid - 4);
+  function onKey(event) {
+    const keys = {
+      ArrowUp: { x: 0, y: -1 },
+      ArrowDown: { x: 0, y: 1 },
+      ArrowLeft: { x: -1, y: 0 },
+      ArrowRight: { x: 1, y: 0 },
+      w: { x: 0, y: -1 },
+      s: { x: 0, y: 1 },
+      a: { x: -1, y: 0 },
+      d: { x: 1, y: 0 }
+    };
 
-    // Snake
-    snake.forEach((seg, idx) => {
-      ctx.fillStyle = idx === 0 ? '#00f3ff' : '#3b82f6';
-      ctx.shadowColor = '#00f3ff';
-      ctx.shadowBlur = idx === 0 ? 12 : 4;
-      ctx.fillRect(seg.x * grid + 1, seg.y * grid + 1, grid - 2, grid - 2);
-    });
-    ctx.shadowBlur = 0;
-  }, 115);
+    const next = keys[event.key] || keys[event.key.toLowerCase()];
 
-  activeCleanup = () => {
-    clearInterval(interval);
-    window.removeEventListener('keydown', keyHandler);
+    if (next) {
+      event.preventDefault();
+
+      if (
+        next.x !== -direction.x ||
+        next.y !== -direction.y
+      ) {
+        nextDirection = next;
+      }
+    }
+  }
+
+  document.addEventListener('keydown', onKey);
+
+  const timer = window.setInterval(tick, 140);
+  draw();
+
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener('keydown', onKey);
   };
 }
 
-/* ==================== 2. TIC TAC TOE AI ==================== */
-function launchTicTacToe(container) {
-  let board = Array(9).fill(null);
+function startMemory(container) {
+  const score = createElement('p', 'game-score', 'Find all matching pairs!');
+  const board = createElement('div', 'memory-board');
+
+  container.append(score, board);
+
+  const symbols = ['🚀', '🎮', '💎', '👾', '⚡', '🌙', '🔥', '⭐'];
+  const cards = [...symbols, ...symbols]
+    .sort(() => Math.random() - 0.5);
+
+  let first = null;
   let locked = false;
+  let matches = 0;
 
-  const winLines = [
-    [0, 1, 2], [3, 4, 5], [6, 7, 8],
-    [0, 3, 6], [1, 4, 7], [2, 5, 8],
-    [0, 4, 8], [2, 4, 6]
-  ];
+  cards.forEach((symbol, index) => {
+    const button = createElement('button', 'memory-card', '?');
+    button.type = 'button';
 
-  function checkWinner(b) {
-    for (const [a, c, d] of winLines) {
-      if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
-    }
-    return b.every(Boolean) ? 'DRAW' : null;
-  }
+    button.addEventListener('click', () => {
+      if (
+        locked ||
+        button.classList.contains('matched') ||
+        button === first
+      ) return;
 
-  function aiMove() {
-    // Try winning move, then block player, else center/random
-    const findBest = (mark) => {
-      for (const [a, b, c] of winLines) {
-        const line = [board[a], board[b], board[c]];
-        if (line.filter((v) => v === mark).length === 2 && line.includes(null)) {
-          if (board[a] === null) return a;
-          if (board[b] === null) return b;
-          if (board[c] === null) return c;
-        }
+      button.textContent = symbol;
+      button.classList.add('revealed');
+
+      if (!first) {
+        first = button;
+        return;
       }
-      return -1;
-    };
 
-    let idx = findBest('O');
-    if (idx === -1) idx = findBest('X');
-    if (idx === -1 && board[4] === null) idx = 4;
-    if (idx === -1) {
-      const open = board.map((v, i) => (v === null ? i : -1)).filter((i) => i !== -1);
-      idx = open[Math.floor(Math.random() * open.length)];
-    }
+      if (first.textContent === symbol) {
+        first.classList.add('matched');
+        button.classList.add('matched');
+        first = null;
+        matches++;
 
-    if (idx !== undefined && idx !== -1) {
-      board[idx] = 'O';
-    }
-    render();
-    const res = checkWinner(board);
-    if (res) handleEnd(res);
-    else locked = false;
-  }
-
-  function handleEnd(res) {
-    locked = true;
-    setTimeout(() => {
-      if (res === 'X') {
-        const wins = Number(getStoredScore('tictactoe', 0)) + 1;
-        setStoredScore('tictactoe', wins);
-        finishGame(`Victory! You defeated the AI. Total Wins: ${wins}.`, wins);
-      } else if (res === 'O') {
-        finishGame('AI won this round. Try another strategy!', getStoredScore('tictactoe', 0));
+        if (matches === symbols.length) {
+          score.textContent = 'You won! All pairs found!';
+        }
       } else {
-        finishGame('Matrix Draw! Neither side broke through.', getStoredScore('tictactoe', 0));
-      }
-    }, 350);
-  }
-
-  function render() {
-    container.innerHTML = `<div class="ttt-board">${board
-      .map(
-        (val, idx) =>
-          `<button class="ttt-cell ${val === 'O' ? 'o-mark' : ''}" data-cell="${idx}">${val || ''}</button>`
-      )
-      .join('')}</div>`;
-
-    container.querySelectorAll('.ttt-cell').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.cell);
-        if (locked || board[idx]) return;
-        board[idx] = 'X';
-        render();
-        const res = checkWinner(board);
-        if (res) {
-          handleEnd(res);
-          return;
-        }
         locked = true;
-        setTimeout(aiMove, 260);
-      });
-    });
-  }
+        const previous = first;
+        first = null;
 
-  document.getElementById('game-score-text').textContent = getStoredScore('tictactoe', '0');
-  render();
-  activeCleanup = () => { locked = true; };
+        window.setTimeout(() => {
+          previous.textContent = '?';
+          button.textContent = '?';
+          previous.classList.remove('revealed');
+          button.classList.remove('revealed');
+          locked = false;
+        }, 800);
+      }
+    });
+
+    button.dataset.index = String(index);
+    board.appendChild(button);
+  });
+
+  addButton(container, 'Restart', () => startGame('memory'));
+
+  return () => {};
 }
 
-/* ==================== 3. MEMORY MATCH ==================== */
-function launchMemoryMatch(container) {
-  const symbols = ['⚡', '◈', '❖', '⌘', '🚀', '🔮', '🧬', '🛡️'];
-  const deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
-  let flipped = [];
-  let matched = new Set();
-  let moves = 0;
-  let busy = false;
+function startReaction(container) {
+  const message = createElement('p', 'game-score', 'Press Start when ready.');
+  const area = createElement('button', 'reaction-area', 'Start');
+  area.type = 'button';
 
-  function render() {
-    container.innerHTML = `<div class="memory-grid">${deck
-      .map((sym, idx) => {
-        const isOpen = flipped.includes(idx) || matched.has(idx);
-        return `<button class="mem-card ${isOpen ? 'flipped' : ''}" data-idx="${idx}">${
-          isOpen ? sym : '?'
-        }</button>`;
-      })
-      .join('')}</div>`;
-
-    container.querySelectorAll('.mem-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        const idx = Number(card.dataset.idx);
-        if (busy || flipped.includes(idx) || matched.has(idx)) return;
-
-        flipped.push(idx);
-        render();
-
-        if (flipped.length === 2) {
-          moves += 1;
-          document.getElementById('game-score-text').textContent = `${moves} moves`;
-          const [first, second] = flipped;
-
-          if (deck[first] === deck[second]) {
-            matched.add(first);
-            matched.add(second);
-            flipped = [];
-            render();
-
-            if (matched.size === deck.length) {
-              const prevBest = getStoredScore('memory', '--');
-              if (prevBest === '--' || moves < Number(prevBest)) {
-                setStoredScore('memory', moves);
-              }
-              finishGame(`All 8 pairs matched in ${moves} moves!`, `${moves} moves`);
-            }
-          } else {
-            busy = true;
-            setTimeout(() => {
-              flipped = [];
-              busy = false;
-              render();
-            }, 650);
-          }
-        }
-      });
-    });
-  }
-
-  document.getElementById('game-score-text').textContent = '0 moves';
-  render();
-  activeCleanup = () => { busy = true; };
-}
-
-/* ==================== 4. REACTION TEST ==================== */
-function launchReactionTest(container) {
-  let state = 'waiting'; // 'waiting' | 'ready'
+  let state = 'idle';
   let startTime = 0;
   let timer = null;
 
-  container.innerHTML = `
-    <div id="reaction-pad" class="reaction-pad waiting">
-      <div>WAIT FOR GREEN...</div>
-      <div class="mono-xs" style="margin-top:8px;">Do not click yet</div>
-    </div>
-  `;
+  function reset() {
+    if (timer) window.clearTimeout(timer);
+    timer = null;
+    state = 'idle';
+    area.textContent = 'Start';
+    area.className = 'reaction-area';
+    message.textContent = 'Press Start when ready.';
+  }
 
-  const pad = document.getElementById('reaction-pad');
-  const delay = 1500 + Math.floor(Math.random() * 2800);
+  area.addEventListener('click', () => {
+    if (state === 'idle') {
+      state = 'waiting';
+      area.textContent = 'Wait for green...';
+      area.classList.add('waiting');
 
-  timer = setTimeout(() => {
-    state = 'ready';
-    startTime = performance.now();
-    pad.className = 'reaction-pad ready';
-    pad.innerHTML = `<div>CLICK NOW!</div><div class="mono-xs" style="margin-top:8px;">Signal active</div>`;
-  }, delay);
+      timer = window.setTimeout(() => {
+        state = 'ready';
+        startTime = performance.now();
+        area.textContent = 'CLICK NOW!';
+        area.classList.remove('waiting');
+        area.classList.add('ready');
+      }, 1500 + Math.random() * 2500);
 
-  pad.addEventListener('click', () => {
+      return;
+    }
+
     if (state === 'waiting') {
-      clearTimeout(timer);
-      finishGame('Too early! You clicked before the signal turned green.', 'FALSE START');
-    } else if (state === 'ready') {
-      const ms = Math.round(performance.now() - startTime);
-      const prevBest = getStoredScore('reaction', '--');
-      if (prevBest === '--' || ms < Number(prevBest)) {
-        setStoredScore('reaction', ms);
-      }
-      finishGame(`Neural response time: ${ms} ms!`, `${ms} ms`);
+      if (timer) window.clearTimeout(timer);
+      state = 'idle';
+      message.textContent = 'Too early! Try again.';
+      area.textContent = 'Start Again';
+      area.className = 'reaction-area';
+      return;
+    }
+
+    if (state === 'ready') {
+      const reaction = Math.round(performance.now() - startTime);
+      message.textContent = `Your reaction time: ${reaction} ms`;
+      area.textContent = 'Try Again';
+      area.className = 'reaction-area';
+      state = 'idle';
     }
   });
 
-  activeCleanup = () => clearTimeout(timer);
+  container.append(message, area);
+  addButton(container, 'Reset', reset);
+
+  return () => {
+    if (timer) window.clearTimeout(timer);
+  };
 }
 
-/* ==================== 5. NUMBER GUESSING ==================== */
-function launchNumberGuessing(container) {
-  const secret = Math.floor(Math.random() * 100) + 1;
-  let attempts = 0;
+function startClicker(container) {
+  const score = createElement('p', 'game-score', 'Score: 0');
+  const time = createElement('p', 'game-score', 'Time: 10');
 
-  container.innerHTML = `
-    <div style="max-width: 360px; width: 100%; text-align:center;">
-      <p id="guess-feedback" class="mono-xs cyan" style="margin-bottom: 14px; font-size: 0.9rem;">
-        Enter a number between 1 and 100
-      </p>
-      <form id="guess-form" style="display:flex; gap:10px;">
-        <input type="number" id="guess-input" class="form-input" min="1" max="100" placeholder="1 - 100" required />
-        <button type="submit" class="btn btn-primary">Guess</button>
-      </form>
-    </div>
-  `;
+  let points = 0;
+  let seconds = 10;
+  let running = true;
 
-  const input = document.getElementById('guess-input');
-  const feedback = document.getElementById('guess-feedback');
-  input.focus();
-
-  document.getElementById('guess-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const val = Number(input.value);
-    if (!val || val < 1 || val > 100) return;
-
-    attempts += 1;
-    document.getElementById('game-score-text').textContent = `${attempts} tries`;
-
-    if (val === secret) {
-      const prevBest = getStoredScore('guessing', '--');
-      if (prevBest === '--' || attempts < Number(prevBest)) {
-        setStoredScore('guessing', attempts);
-      }
-      finishGame(`Code cracked! The number was ${secret}. Solved in ${attempts} attempts.`, `${attempts} tries`);
-    } else if (val < secret) {
-      feedback.textContent = `⬆️ ${val} is TOO LOW — aim higher!`;
-      feedback.className = 'mono-xs purple';
-      input.value = '';
-      input.focus();
-    } else {
-      feedback.textContent = `⬇️ ${val} is TOO HIGH — aim lower!`;
-      feedback.className = 'mono-xs cyan';
-      input.value = '';
-      input.focus();
-    }
+  const clickButton = addButton(container, 'CLICK!', () => {
+    if (!running) return;
+    points++;
+    score.textContent = `Score: ${points}`;
   });
 
-  activeCleanup = () => {};
+  container.prepend(score, time);
+
+  const timer = window.setInterval(() => {
+    seconds--;
+    time.textContent = `Time: ${seconds}`;
+
+    if (seconds <= 0) {
+      running = false;
+      clickButton.disabled = true;
+      clickButton.textContent = 'Finished!';
+      time.textContent = `Final Score: ${points}`;
+      window.clearInterval(timer);
+    }
+  }, 1000);
+
+  addButton(container, 'Restart', () => startGame('clicker'));
+
+  return () => window.clearInterval(timer);
 }
 
-/* ==================== 6. CLICK SPEED TEST ==================== */
-function launchClickSpeed(container) {
-  const durationSec = 5;
-  let clicks = 0;
-  let started = false;
-  let interval = null;
-  let endTime = 0;
+function startBreakout(container) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 480;
+  canvas.height = 320;
+  canvas.className = 'breakout-canvas';
 
-  container.innerHTML = `
-    <div id="cps-pad" class="reaction-pad idle">
-      <div id="cps-main-label">CLICK TO START 5s SPRINT</div>
-      <div id="cps-sub-label" class="mono-xs" style="margin-top:8px;">Clicks: 0 | Time: 5.0s</div>
-    </div>
-  `;
+  const score = createElement('p', 'game-score', 'Score: 0');
+  container.append(score, canvas);
 
-  const pad = document.getElementById('cps-pad');
-  const mainLbl = document.getElementById('cps-main-label');
-  const subLbl = document.getElementById('cps-sub-label');
+  const ctx = canvas.getContext('2d');
 
-  pad.addEventListener('click', () => {
-    if (!started) {
-      started = true;
-      endTime = performance.now() + durationSec * 1000;
-      pad.className = 'reaction-pad ready';
-      mainLbl.textContent = 'TAP FAST!';
+  if (!ctx) {
+    score.textContent = 'Your browser does not support this game.';
+    return () => {};
+  }
 
-      interval = setInterval(() => {
-        const remaining = Math.max(0, (endTime - performance.now()) / 1000);
-        subLbl.textContent = `Clicks: ${clicks} | Time: ${remaining.toFixed(1)}s`;
-        if (remaining <= 0) {
-          clearInterval(interval);
-          const cps = (clicks / durationSec).toFixed(1);
-          const prevBest = Number(getStoredScore('clickspeed', 0));
-          if (Number(cps) > prevBest) {
-            setStoredScore('clickspeed', cps);
-          }
-          finishGame(`${clicks} clicks in 5 seconds (${cps} CPS)!`, `${cps} CPS`);
+  let x = 240;
+  let y = 250;
+  let dx = 3;
+  let dy = -3;
+  let paddle = 190;
+  let points = 0;
+  let running = true;
+
+  const bricks = [];
+
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 8; col++) {
+      bricks.push({
+        x: 12 + col * 58,
+        y: 25 + row * 25,
+        active: true
+      });
+    }
+  }
+
+  function draw() {
+    if (!running) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#00eaff';
+    ctx.fill();
+
+    ctx.fillStyle = '#a855f7';
+    ctx.fillRect(paddle, 295, 100, 10);
+
+    bricks.forEach((brick) => {
+      if (!brick.active) return;
+      ctx.fillStyle = '#00eaff';
+      ctx.fillRect(brick.x, brick.y, 50, 14);
+    });
+
+    x += dx;
+    y += dy;
+
+    if (x < 7 || x > canvas.width - 7) dx *= -1;
+    if (y < 7) dy *= -1;
+
+    if (y > 285 && y < 305 && x > paddle && x < paddle + 100) {
+      dy = -Math.abs(dy);
+    }
+
+    bricks.forEach((brick) => {
+      if (
+        brick.active &&
+        x >= brick.x &&
+        x <= brick.x + 50 &&
+        y >= brick.y &&
+        y <= brick.y + 14
+      ) {
+        brick.active = false;
+        dy *= -1;
+        points++;
+        score.textContent = `Score: ${points}`;
+      }
+    });
+
+    if (y > canvas.height) {
+      running = false;
+      score.textContent = `Game Over! Score: ${points}`;
+    }
+
+    if (bricks.every((brick) => !brick.active)) {
+      running = false;
+      score.textContent = `You won! Score: ${points}`;
+    }
+
+    if (running) animationFrame = requestAnimationFrame(draw);
+  }
+
+  function movePaddle(event) {
+    const rect = canvas.getBoundingClientRect();
+    const scale = canvas.width / rect.width;
+    paddle = Math.max(
+      0,
+      Math.min(380, (event.clientX - rect.left) * scale - 50)
+    );
+  }
+
+  canvas.addEventListener('pointermove', movePaddle);
+
+  let animationFrame = requestAnimationFrame(draw);
+
+  addButton(container, 'Restart', () => startGame('breakout'));
+
+  return () => {
+    running = false;
+    cancelAnimationFrame(animationFrame);
+    canvas.removeEventListener('pointermove', movePaddle);
+  };
+}
+
+function startTicTacToe(container) {
+  const status = createElement('p', 'game-score', 'Player X turn');
+  const board = createElement('div', 'tic-tac-toe-board');
+
+  let cells = Array(9).fill('');
+  let turn = 'X';
+  let finished = false;
+
+  function checkWinner() {
+    const lines = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    return lines.find(([a, b, c]) =>
+      cells[a] &&
+      cells[a] === cells[b] &&
+      cells[a] === cells[c]
+    );
+  }
+
+  function render() {
+    board.replaceChildren();
+
+    cells.forEach((value, index) => {
+      const button = createElement('button', 'tic-cell', value || ' ');
+      button.type = 'button';
+
+      button.addEventListener('click', () => {
+        if (finished || cells[index]) return;
+
+        cells[index] = turn;
+
+        if (checkWinner()) {
+          finished = true;
+          status.textContent = `Player ${turn} wins!`;
+        } else if (cells.every(Boolean)) {
+          finished = true;
+          status.textContent = 'It is a draw!';
+        } else {
+          turn = turn === 'X' ? 'O' : 'X';
+          status.textContent = `Player ${turn} turn`;
         }
-      }, 60);
-    }
 
-    clicks += 1;
-    document.getElementById('game-score-text').textContent = `${clicks} clicks`;
-  });
+        render();
+      });
 
-  activeCleanup = () => clearInterval(interval);
+      board.appendChild(button);
+    });
+  }
+
+  container.append(status, board);
+
+  addButton(container, 'Restart', () => startGame('tictactoe'));
+
+  render();
+
+  return () => {};
 }
 
-export function initGamesModule() {
-  refreshArcadeBadges();
-
-  document.querySelectorAll('.launch-game-btn').forEach((btn) => {
-    btn.addEventListener('click', () => openGameStage(btn.dataset.game));
+export function initializeGames() {
+  document.querySelectorAll('[data-game]').forEach((button) => {
+    button.addEventListener('click', () => {
+      startGame(button.dataset.game);
+    });
   });
 
-  document.getElementById('game-back-btn')?.addEventListener('click', returnToArcadeHub);
-  document.getElementById('game-exit-btn')?.addEventListener('click', returnToArcadeHub);
-  document.getElementById('game-start-btn')?.addEventListener('click', startActiveGame);
-  document.getElementById('game-restart-btn')?.addEventListener('click', startActiveGame);
+  getElement('close-game-btn')
+    ?.addEventListener('click', stopCurrentGame);
 }
