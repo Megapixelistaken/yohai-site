@@ -1,7 +1,7 @@
 
 /**
  * Yohai Is a Dev
- * Community System — Fixed
+ * Community System — Database Schema Fixed
  */
 
 import { getSupabase } from './supabase-client.js';
@@ -15,18 +15,7 @@ function getElement(...ids) {
     const element = document.getElementById(id);
     if (element) return element;
   }
-
   return null;
-}
-
-function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;'
-  })[char]);
 }
 
 export function getCommunityPosts() {
@@ -38,9 +27,9 @@ function formatDate(value) {
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return '';
-
-  return date.toLocaleString();
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleString();
 }
 
 function createPostElement(post) {
@@ -53,11 +42,8 @@ function createPostElement(post) {
   header.className = 'post-header';
 
   const username = document.createElement('strong');
-
   username.textContent =
-    post.profiles?.username ||
-    post.username ||
-    'Community Member';
+    post.username || 'Community Member';
 
   const date = document.createElement('time');
   date.dateTime = post.created_at || '';
@@ -67,13 +53,13 @@ function createPostElement(post) {
 
   const content = document.createElement('p');
   content.className = 'post-content';
-  content.textContent = post.content || '';
+  content.textContent = post.body || '';
 
   article.append(header, content);
 
   const canDelete =
     auth.isStaff ||
-    (auth.user && post.user_id === auth.user.id);
+    (auth.user && post.author_id === auth.user.id);
 
   if (canDelete) {
     const deleteButton = document.createElement('button');
@@ -99,7 +85,7 @@ export function renderCommunityPosts() {
   );
 
   if (!container) {
-    console.warn('Community posts container was not found.');
+    console.warn('Community container not found.');
     return;
   }
 
@@ -107,7 +93,6 @@ export function renderCommunityPosts() {
 
   if (!communityPosts.length) {
     const empty = document.createElement('p');
-
     empty.className = 'empty-state';
     empty.textContent =
       'No posts yet. Be the first to share something!';
@@ -122,20 +107,20 @@ export function renderCommunityPosts() {
 }
 
 async function loadProfilesForPosts(posts) {
-  const userIds = [
+  const authorIds = [
     ...new Set(
       posts
-        .map((post) => post.user_id)
+        .map((post) => post.author_id)
         .filter(Boolean)
     )
   ];
 
-  if (!userIds.length) return {};
+  if (!authorIds.length) return {};
 
   const { data, error } = await getSupabase()
     .from('profiles')
     .select('id, username')
-    .in('id', userIds);
+    .in('id', authorIds);
 
   if (error) throw error;
 
@@ -157,12 +142,7 @@ export async function loadCommunityPosts() {
   try {
     const { data, error } = await getSupabase()
       .from('community_posts')
-      .select(`
-        id,
-        user_id,
-        content,
-        created_at
-      `)
+      .select('id, body, author_id, created_at')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -182,9 +162,8 @@ export async function loadCommunityPosts() {
 
     communityPosts = posts.map((post) => ({
       ...post,
-      profiles: profiles[post.user_id] || null,
       username:
-        profiles[post.user_id]?.username ||
+        profiles[post.author_id]?.username ||
         'Community Member'
     }));
 
@@ -246,18 +225,18 @@ export async function publishPost() {
   );
 
   if (!input) {
-    console.error('Community post input was not found.');
+    console.error('Community input not found.');
     return;
   }
 
-  const content = input.value.trim();
+  const body = input.value.trim();
 
-  if (content.length < 2) {
+  if (body.length < 2) {
     showToast('Your post is too short.', 'warning');
     return;
   }
 
-  if (content.length > 1000) {
+  if (body.length > 1000) {
     showToast(
       'Posts cannot exceed 1000 characters.',
       'warning'
@@ -269,8 +248,8 @@ export async function publishPost() {
     const { error } = await getSupabase()
       .from('community_posts')
       .insert({
-        user_id: auth.user.id,
-        content
+        author_id: auth.user.id,
+        body
       });
 
     if (error) throw error;
@@ -305,22 +284,17 @@ export async function handleDeletePost(postId) {
 
   const canDelete =
     auth.isStaff ||
-    (auth.user && post.user_id === auth.user.id);
+    (auth.user && post.author_id === auth.user.id);
 
   if (!canDelete) {
     showToast(
       'You cannot delete this post.',
       'error'
     );
-
     return;
   }
 
-  if (
-    !window.confirm(
-      'Are you sure you want to delete this post?'
-    )
-  ) {
+  if (!window.confirm('Are you sure you want to delete this post?')) {
     return;
   }
 
