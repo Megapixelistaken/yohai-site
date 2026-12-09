@@ -11,5 +11,5 @@ export const SUPABASE_CONFIG = {
   SUPABASE_URL: "https://okkalzqrtusospewbggc.supabase.co",
 
   // Replace with your Supabase publishable key
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_PUBLISHABLE_KEY"
+  SUPABASE_ANON_KEY: "sb_publishable_1xvdnvhNgtQYsQW6QazmWA_pRFTB0wL"
 };
