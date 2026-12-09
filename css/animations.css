@@ -1,45 +1,64 @@
-/* ==========================================================================
-   ANIMATIONS & KEYFRAMES
-   ========================================================================== */
 
-.pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
+/* =========================================
+   YOHAI IS A DEV — ANIMATIONS
+========================================= */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.pulse-dot.cyan {
-  background: var(--neon-cyan);
-  box-shadow: 0 0 8px var(--neon-cyan);
-  animation: pulseRing 2s infinite;
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-.pulse-dot.green {
-  background: var(--neon-green);
-  box-shadow: 0 0 8px var(--neon-green);
-  animation: pulseRing 2s infinite;
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(25px);
+  }
 }
 
-.pulse-dot.warning {
-  background: var(--neon-amber);
-  box-shadow: 0 0 8px var(--neon-amber);
-  animation: pulseRing 1.5s infinite;
+@keyframes skeleton-loading {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
 }
 
-.pulse-dot.danger {
-  background: var(--neon-red);
-  box-shadow: 0 0 8px var(--neon-red);
+@keyframes neon-pulse {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(34,211,238,.15);
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(34,211,238,.35);
+  }
 }
 
-@keyframes pulseRing {
-  0% { transform: scale(0.95); opacity: 0.85; }
-  50% { transform: scale(1.25); opacity: 1; }
-  100% { transform: scale(0.95); opacity: 0.85; }
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
 }
 
-@keyframes fadeSlideIn {
+@keyframes fade-in {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -50,31 +69,42 @@
   }
 }
 
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
+@keyframes gradient-move {
+  0% {
+    background-position: 0% 50%;
   }
-  to {
-    opacity: 1;
-    transform: translateX(0);
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
   }
 }
 
-@keyframes tickerScroll {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+.page-view.active {
+  animation: fade-in .3s ease both;
 }
 
-@keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+.hero-core {
+  animation: float 5s ease-in-out infinite;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
+.brand-logo {
+  animation: neon-pulse 4s ease-in-out infinite;
 }
 
-@keyframes blink {
-  50% { opacity: 0; }
+.gradient-text {
+  background-size: 200% 200%;
+  animation: gradient-move 5s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
