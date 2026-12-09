@@ -1,6 +1,6 @@
 
 // ==========================================================================
-// AUTHENTICATION, PROFILE & ROLE-BASED ACCESS CONTROL
+// YOHAl IS A DEV - AUTHENTICATION SYSTEM
 // ==========================================================================
 
 import { getSupabase, isSupabaseConfigured } from './supabase-client.js';
@@ -15,10 +15,6 @@ const authState = {
 
 const listeners = new Set();
 
-// ==========================================================================
-// AUTH STATE
-// ==========================================================================
-
 export function onAuthStateChanged(callback) {
   listeners.add(callback);
   callback({ ...authState });
@@ -27,13 +23,9 @@ export function onAuthStateChanged(callback) {
 
 function notifyAuthListeners() {
   const snapshot = { ...authState };
-
-  listeners.forEach((cb) => {
-    try {
-      cb(snapshot);
-    } catch (err) {
-      console.error('Auth listener error:', err);
-    }
+  listeners.forEach(cb => {
+    try { cb(snapshot); }
+    catch (err) { console.error('Auth listener error:', err); }
   });
 }
 
@@ -43,7 +35,7 @@ export function getAuthState() {
 
 export function isStaff() {
   return !authState.isBanned &&
-    (authState.role === 'admin' || authState.role === 'owner');
+    ['admin', 'owner'].includes(authState.role);
 }
 
 export function isOwner() {
@@ -51,29 +43,24 @@ export function isOwner() {
 }
 
 // ==========================================================================
-// INITIALIZE AUTHENTICATION
+// INITIALIZATION
 // ==========================================================================
 
 export async function initAuth() {
-  // Bind buttons before checking Supabase.
-  // This allows login/signup modals to open even if configuration is missing.
   bindAuthEvents();
 
   const supabase = getSupabase();
 
   if (!supabase || !isSupabaseConfigured()) {
-    console.warn('Supabase is not configured.');
     clearUserState();
     return;
   }
 
   try {
     const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
 
-    if (error) {
-      console.error('Session restore error:', error.message);
-      clearUserState();
-    } else if (data?.session?.user) {
+    if (data?.session?.user) {
       await loadUserProfile(data.session.user);
     } else {
       clearUserState();
@@ -85,9 +72,7 @@ export async function initAuth() {
 
   supabase.auth.onAuthStateChange((_event, session) => {
     if (session?.user) {
-      loadUserProfile(session.user).catch((err) => {
-        console.error('Profile loading error:', err);
-      });
+      loadUserProfile(session.user).catch(console.error);
     } else {
       clearUserState();
     }
@@ -95,16 +80,12 @@ export async function initAuth() {
 }
 
 // ==========================================================================
-// LOAD USER PROFILE
+// PROFILE
 // ==========================================================================
 
 async function loadUserProfile(user) {
   const supabase = getSupabase();
-
-  if (!supabase) {
-    clearUserState();
-    return;
-  }
+  if (!supabase) return clearUserState();
 
   authState.user = user;
 
@@ -117,35 +98,38 @@ async function loadUserProfile(user) {
 
     if (error) throw error;
 
-    if (data) {
-      authState.profile = data;
-      authState.role = data.role || 'user';
-      authState.isBanned = Boolean(data.is_banned);
-    } else {
-      const fallbackUsername =
-        user.user_metadata?.username ||
-        (user.email ? user.email.split('@')[0] : 'developer');
+    let profile = data;
 
-      const { data: inserted, error: insertErr } = await supabase
+    if (!profile) {
+      const username =
+        user.user_metadata?.username ||
+        user.email?.split('@')[0] ||
+        'developer';
+
+      const { data: inserted, error: insertError } = await supabase
+        .from('profiles')
         .upsert({
           id: user.id,
-          username: fallbackUsername
+          username
         }, { onConflict: 'id' })
         .select('id, username, role, is_banned, created_at')
         .single();
 
-      if (insertErr) throw insertErr;
-
-      authState.profile = inserted;
-      authState.role = inserted.role || 'user';
-      authState.isBanned = Boolean(inserted.is_banned);
+      if (insertError) throw insertError;
+      profile = inserted;
     }
+
+    authState.profile = profile;
+    authState.role = profile.role || 'user';
+    authState.isBanned = Boolean(profile.is_banned);
+
   } catch (err) {
-    console.error('Failed to load profile:', err.message);
+    console.error('Profile loading error:', err.message);
 
     authState.profile = {
       id: user.id,
-      username: user.email?.split('@')[0] || 'Developer',
+      username: user.user_metadata?.username ||
+        user.email?.split('@')[0] || 'Developer',
       role: 'user',
       is_banned: false,
       created_at: user.created_at
@@ -159,159 +143,106 @@ async function loadUserProfile(user) {
   notifyAuthListeners();
 }
 
-// ==========================================================================
-// CLEAR USER STATE
-// ==========================================================================
-
 function clearUserState() {
   authState.user = null;
   authState.profile = null;
   authState.role = 'guest';
   authState.isBanned = false;
-
   updateAuthUI();
   notifyAuthListeners();
 }
 
 // ==========================================================================
-// UPDATE AUTH UI
+// UI
 // ==========================================================================
 
 export function updateAuthUI() {
-  const guestActions = document.getElementById('auth-guest-actions');
-  const userActions = document.getElementById('auth-user-actions');
-  const navAdminBtn = document.getElementById('nav-admin-btn');
-  const bannedScreen = document.getElementById('banned-screen');
+  const $ = id => document.getElementById(id);
 
-  const navUsername = document.getElementById('navbar-username');
-  const navRoleBadge = document.getElementById('navbar-role-badge');
+  const guest = $('auth-guest-actions');
+  const user = $('auth-user-actions');
+  const admin = $('nav-admin-btn');
+  const banned = $('banned-screen');
 
-  const diagSession = document.getElementById('diag-session-status');
-  const diagRole = document.getElementById('diag-role-status');
+  const loggedIn = Boolean(authState.user && authState.profile);
 
-  // Banned Lockout Enforcement
   if (authState.user && authState.isBanned) {
-    bannedScreen?.classList.remove('hidden');
+    banned?.classList.remove('hidden');
   } else {
-    bannedScreen?.classList.add('hidden');
+    banned?.classList.add('hidden');
   }
 
-  if (authState.user && authState.profile) {
-    guestActions?.classList.add('hidden');
-    userActions?.classList.remove('hidden');
+  guest?.classList.toggle('hidden', loggedIn);
+  user?.classList.toggle('hidden', !loggedIn);
+  admin?.classList.toggle('hidden', !isStaff());
 
-    if (navUsername) {
-      navUsername.textContent =
-        authState.profile.username || 'Developer';
+  if (loggedIn) {
+    const username = $('navbar-username');
+    const badge = $('navbar-role-badge');
+
+    if (username) username.textContent = authState.profile.username || 'Developer';
+    if (badge) {
+      badge.textContent = authState.role.toUpperCase();
+      badge.className = `role-badge role-${authState.role}`;
     }
 
-    if (navRoleBadge) {
-      navRoleBadge.textContent = authState.role.toUpperCase();
-      navRoleBadge.className = `role-badge role-${authState.role}`;
-    }
+    const session = $('diag-session-status');
+    const role = $('diag-role-status');
 
-    if (isStaff()) {
-      navAdminBtn?.classList.remove('hidden');
-    } else {
-      navAdminBtn?.classList.add('hidden');
-    }
-
-    if (diagSession) {
-      diagSession.textContent =
-        `Authenticated (${authState.user.email})`;
-    }
-
-    if (diagRole) {
-      diagRole.textContent = authState.role;
-    }
+    if (session) session.textContent = `Authenticated (${authState.user.email})`;
+    if (role) role.textContent = authState.role;
   } else {
-    guestActions?.classList.remove('hidden');
-    userActions?.classList.add('hidden');
-    navAdminBtn?.classList.add('hidden');
+    const session = $('diag-session-status');
+    const role = $('diag-role-status');
 
-    if (diagSession) {
-      diagSession.textContent = 'Guest (Unauthenticated)';
-    }
-
-    if (diagRole) {
-      diagRole.textContent = 'guest';
-    }
+    if (session) session.textContent = 'Guest (Unauthenticated)';
+    if (role) role.textContent = 'guest';
   }
 
   updateProfilePageUI();
 }
 
-// ==========================================================================
-// PROFILE PAGE UI
-// ==========================================================================
-
 function updateProfilePageUI() {
-  const guestState = document.getElementById('profile-guest-state');
-  const authPanel = document.getElementById('profile-authenticated-state');
+  const $ = id => document.getElementById(id);
+
+  const guest = $('profile-guest-state');
+  const panel = $('profile-authenticated-state');
 
   if (!authState.user || !authState.profile) {
-    guestState?.classList.remove('hidden');
-    authPanel?.classList.add('hidden');
+    guest?.classList.remove('hidden');
+    panel?.classList.add('hidden');
     return;
   }
 
-  guestState?.classList.add('hidden');
-  authPanel?.classList.remove('hidden');
+  guest?.classList.add('hidden');
+  panel?.classList.remove('hidden');
 
-  const displayUsername =
-    document.getElementById('profile-display-username');
+  const profile = authState.profile;
+  const user = authState.user;
 
-  const roleBadge =
-    document.getElementById('profile-role-badge');
+  if ($('profile-display-username'))
+    $('profile-display-username').textContent = profile.username || '';
 
-  const emailText =
-    document.getElementById('profile-email-text');
-
-  const uuidText =
-    document.getElementById('profile-uuid-text');
-
-  const joinedText =
-    document.getElementById('profile-joined-text');
-
-  const statusText =
-    document.getElementById('profile-status-text');
-
-  const usernameInput =
-    document.getElementById('profile-username-input');
-
-  if (displayUsername) {
-    displayUsername.textContent = authState.profile.username;
+  if ($('profile-role-badge')) {
+    $('profile-role-badge').textContent = authState.role.toUpperCase();
+    $('profile-role-badge').className = `role-badge role-${authState.role}`;
   }
 
-  if (roleBadge) {
-    roleBadge.textContent = authState.role.toUpperCase();
-    roleBadge.className = `role-badge role-${authState.role}`;
-  }
+  if ($('profile-email-text')) $('profile-email-text').textContent = user.email || '';
+  if ($('profile-uuid-text')) $('profile-uuid-text').textContent = user.id;
 
-  if (emailText) {
-    emailText.textContent = authState.user.email || '';
-  }
+  if ($('profile-joined-text') && profile.created_at)
+    $('profile-joined-text').textContent =
+      new Date(profile.created_at).toLocaleDateString();
 
-  if (uuidText) {
-    uuidText.textContent = authState.user.id;
-  }
-
-  if (joinedText && authState.profile.created_at) {
-    joinedText.textContent =
-      new Date(authState.profile.created_at).toLocaleDateString();
-  }
-
-  if (statusText) {
-    statusText.textContent =
-      authState.isBanned ? 'BANNED' : 'ACTIVE';
-
-    statusText.className =
+  if ($('profile-status-text')) {
+    $('profile-status-text').textContent = authState.isBanned ? 'BANNED' : 'ACTIVE';
+    $('profile-status-text').className =
       authState.isBanned ? 'mono-xs red' : 'mono-xs text-green';
   }
 
-  if (usernameInput) {
-    usernameInput.value = authState.profile.username || '';
-  }
+  if ($('profile-username-input'))
+    $('profile-username-input').value = profile.username || '';
 }
 
 // ==========================================================================
@@ -320,256 +251,185 @@ function updateProfilePageUI() {
 
 export function openAuthModal(defaultTab = 'login') {
   const modal = document.getElementById('auth-modal');
-
-  if (!modal) {
-    console.error('Auth modal was not found in index.html');
-    return;
-  }
+  if (!modal) return;
 
   switchAuthTab(defaultTab);
   modal.classList.remove('hidden');
 }
 
 function switchAuthTab(tab) {
-  const loginTab = document.getElementById('tab-login-btn');
-  const signupTab = document.getElementById('tab-signup-btn');
+  const login = tab !== 'signup';
 
-  const loginForm = document.getElementById('login-form');
-  const signupForm = document.getElementById('signup-form');
+  document.getElementById('tab-login-btn')?.classList.toggle('active', login);
+  document.getElementById('tab-signup-btn')?.classList.toggle('active', !login);
 
-  const title = document.getElementById('auth-modal-title');
+  document.getElementById('login-form')?.classList.toggle('hidden', !login);
+  document.getElementById('signup-form')?.classList.toggle('hidden', login);
 
   document.getElementById('login-error-box')?.classList.add('hidden');
   document.getElementById('signup-error-box')?.classList.add('hidden');
 
-  if (tab === 'signup') {
-    loginTab?.classList.remove('active');
-    signupTab?.classList.add('active');
-
-    loginForm?.classList.add('hidden');
-    signupForm?.classList.remove('hidden');
-
-    if (title) {
-      title.textContent = 'Create Developer Account';
-    }
-  } else {
-    signupTab?.classList.remove('active');
-    loginTab?.classList.add('active');
-
-    signupForm?.classList.add('hidden');
-    loginForm?.classList.remove('hidden');
-
-    if (title) {
-      title.textContent = 'Log In to Yohai Is a Dev';
-    }
+  const title = document.getElementById('auth-modal-title');
+  if (title) {
+    title.textContent = login
+      ? 'Log In to Yohai Is a Dev'
+      : 'Create Developer Account';
   }
 }
 
 // ==========================================================================
-// BIND AUTH EVENTS
+// EVENTS
 // ==========================================================================
 
 function bindAuthEvents() {
-  // Open login/signup modals
-  document.getElementById('open-login-btn')
-    ?.addEventListener('click', () => openAuthModal('login'));
+  const $ = id => document.getElementById(id);
 
-  document.getElementById('open-signup-btn')
-    ?.addEventListener('click', () => openAuthModal('signup'));
+  $('open-login-btn')?.addEventListener('click', () => openAuthModal('login'));
+  $('open-signup-btn')?.addEventListener('click', () => openAuthModal('signup'));
+  $('profile-login-btn')?.addEventListener('click', () => openAuthModal('login'));
+  $('community-login-trigger')?.addEventListener('click', () => openAuthModal('login'));
 
-  document.getElementById('profile-login-btn')
-    ?.addEventListener('click', () => openAuthModal('login'));
+  $('tab-login-btn')?.addEventListener('click', () => switchAuthTab('login'));
+  $('tab-signup-btn')?.addEventListener('click', () => switchAuthTab('signup'));
 
-  document.getElementById('community-login-trigger')
-    ?.addEventListener('click', () => openAuthModal('login'));
-
-  // Switch tabs
-  document.getElementById('tab-login-btn')
-    ?.addEventListener('click', () => switchAuthTab('login'));
-
-  document.getElementById('tab-signup-btn')
-    ?.addEventListener('click', () => switchAuthTab('signup'));
-
-  // ========================================================================
   // LOGIN
-  // ========================================================================
+  $('login-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
 
-  document.getElementById('login-form')
-    ?.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    const supabase = getSupabase();
+    const errorBox = $('login-error-box');
+    const button = $('login-submit-btn');
 
-      const supabase = getSupabase();
+    if (!supabase || !isSupabaseConfigured()) {
+      showToast('Supabase is not configured.', 'error');
+      return;
+    }
 
-      if (!isSupabaseConfigured() || !supabase) {
-        showToast(
-          'Configure SUPABASE_ANON_KEY in config.js first.',
-          'error'
-        );
-        return;
-      }
+    const email = $('login-email').value.trim().toLowerCase();
+    const username = $('login-username')?.value.trim();
+    const password = $('login-password').value;
 
-      const email =
-        document.getElementById('login-email').value.trim();
+    errorBox?.classList.add('hidden');
 
-      const password =
-        document.getElementById('login-password').value;
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Signing in...';
+    }
 
-      const errorBox =
-        document.getElementById('login-error-box');
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
 
-      const submitBtn =
-        document.getElementById('login-submit-btn');
+      if (error) throw error;
 
-      errorBox?.classList.add('hidden');
+      if (username) {
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('username')
+          .eq('id', data.user.id)
+          .maybeSingle();
 
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Signing in...';
-      }
+        if (profileError) throw profileError;
 
-      try {
-        const { error } =
-          await supabase.auth.signInWithPassword({
-            email,
-            password
-          });
-
-        if (error) throw error;
-
-        document.getElementById('auth-modal')
-          ?.classList.add('hidden');
-
-        e.target.reset();
-
-        showToast(
-          'Welcome back to Yohai Is a Dev!',
-          'success'
-        );
-      } catch (err) {
-        if (errorBox) {
-          errorBox.textContent =
-            err.message || 'Invalid login credentials.';
-
-          errorBox.classList.remove('hidden');
-        } else {
-          showToast(err.message, 'error');
-        }
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Sign In';
+        if (!profile || profile.username.toLowerCase() !== username.toLowerCase()) {
+          await supabase.auth.signOut();
+          throw new Error('Username does not match this account.');
         }
       }
-    });
 
-  // ========================================================================
-  // SIGN UP
-  // ========================================================================
+      $('auth-modal')?.classList.add('hidden');
+      e.target.reset();
+      showToast('Welcome back to Yohai Is a Dev!', 'success');
 
-  document.getElementById('signup-form')
-    ?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const supabase = getSupabase();
-
-      if (!isSupabaseConfigured() || !supabase) {
-        showToast(
-          'Configure SUPABASE_ANON_KEY in config.js first.',
-          'error'
-        );
-        return;
+    } catch (err) {
+      if (errorBox) {
+        errorBox.textContent = err.message || 'Login failed.';
+        errorBox.classList.remove('hidden');
+      } else {
+        showToast(err.message || 'Login failed.', 'error');
       }
-
-      const username =
-        document.getElementById('signup-username').value.trim();
-
-      const email =
-        document.getElementById('signup-email').value.trim();
-
-      const password =
-        document.getElementById('signup-password').value;
-
-      const errorBox =
-        document.getElementById('signup-error-box');
-
-      const submitBtn =
-        document.getElementById('signup-submit-btn');
-
-      if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
-        if (errorBox) {
-          errorBox.textContent =
-            'Username must be 3–30 chars (letters, numbers, _, ., -).';
-
-          errorBox.classList.remove('hidden');
-        }
-
-        return;
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Sign In';
       }
+    }
+  });
 
-      errorBox?.classList.add('hidden');
+  // SIGNUP
+  $('signup-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
 
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Creating account...';
+    const supabase = getSupabase();
+    const errorBox = $('signup-error-box');
+    const button = $('signup-submit-btn');
+
+    if (!supabase || !isSupabaseConfigured()) {
+      showToast('Supabase is not configured.', 'error');
+      return;
+    }
+
+    const username = $('signup-username').value.trim();
+    const email = $('signup-email').value.trim().toLowerCase();
+    const password = $('signup-password').value;
+
+    if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
+      if (errorBox) {
+        errorBox.textContent = 'Username must be 3–30 chars.';
+        errorBox.classList.remove('hidden');
       }
+      return;
+    }
 
-      try {
-        const { data, error } =
-          await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: { username }
-            }
-          });
+    errorBox?.classList.add('hidden');
 
-        if (error) throw error;
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Creating account...';
+    }
 
-        document.getElementById('auth-modal')
-          ?.classList.add('hidden');
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { username } }
+      });
 
-        e.target.reset();
+      if (error) throw error;
 
-        if (data.session) {
-          showToast(
-            'Developer account created & signed in!',
-            'success'
-          );
-        } else {
-          showToast(
-            'Account created! Check your email if confirmation is required.',
-            'success',
-            6000
-          );
-        }
-      } catch (err) {
-        if (errorBox) {
-          errorBox.textContent =
-            err.message || 'Unable to create account.';
+      $('auth-modal')?.classList.add('hidden');
+      e.target.reset();
 
-          errorBox.classList.remove('hidden');
-        } else {
-          showToast(err.message, 'error');
-        }
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Create Developer Account';
-        }
+      showToast(
+        data.session
+          ? 'Developer account created & signed in!'
+          : 'Account created! Check your email for confirmation.',
+        'success',
+        6000
+      );
+
+    } catch (err) {
+      if (errorBox) {
+        errorBox.textContent = err.message || 'Unable to create account.';
+        errorBox.classList.remove('hidden');
       }
-    });
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Create Developer Account';
+      }
+    }
+  });
 
-  // ========================================================================
   // LOGOUT
-  // ========================================================================
-
-  const handleLogout = async () => {
+  const logout = async () => {
     const supabase = getSupabase();
 
     try {
       if (supabase) {
         const { error } = await supabase.auth.signOut();
-
         if (error) throw error;
       }
 
@@ -580,71 +440,56 @@ function bindAuthEvents() {
     }
   };
 
-  document.getElementById('navbar-logout-btn')
-    ?.addEventListener('click', handleLogout);
+  $('navbar-logout-btn')?.addEventListener('click', logout);
+  $('banned-logout-btn')?.addEventListener('click', logout);
 
-  document.getElementById('banned-logout-btn')
-    ?.addEventListener('click', handleLogout);
+  // UPDATE USERNAME
+  $('profile-update-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
 
-  // ========================================================================
-  // UPDATE PROFILE USERNAME
-  // ========================================================================
+    const supabase = getSupabase();
+    if (!supabase || !authState.user) return;
 
-  document.getElementById('profile-update-form')
-    ?.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    const username = $('profile-username-input').value.trim();
 
-      const supabase = getSupabase();
+    if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
+      showToast('Invalid username format.', 'error');
+      return;
+    }
 
-      if (!supabase || !authState.user) return;
+    const button = $('save-profile-btn');
 
-      const newUsername =
-        document.getElementById('profile-username-input').value.trim();
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Saving...';
+    }
 
-      if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(newUsername)) {
-        showToast('Invalid username format.', 'error');
-        return;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ username })
+        .eq('id', authState.user.id)
+        .select('id, username, role, is_banned, created_at')
+        .single();
+
+      if (error) throw error;
+
+      authState.profile = data;
+      authState.role = data.role || 'user';
+      authState.isBanned = Boolean(data.is_banned);
+
+      updateAuthUI();
+      notifyAuthListeners();
+
+      showToast('Username updated successfully.', 'success');
+
+    } catch (err) {
+      showToast(err.message || 'Could not update username.', 'error');
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Save Username';
       }
-
-      const btn =
-        document.getElementById('save-profile-btn');
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Saving...';
-      }
-
-      try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .update({ username: newUsername })
-          .eq('id', authState.user.id)
-          .select('id, username, role, is_banned, created_at')
-          .single();
-
-        if (error) throw error;
-
-        authState.profile = data;
-        authState.role = data.role || 'user';
-        authState.isBanned = Boolean(data.is_banned);
-
-        updateAuthUI();
-        notifyAuthListeners();
-
-        showToast(
-          'Username updated successfully.',
-          'success'
-        );
-      } catch (err) {
-        showToast(
-          err.message || 'Could not update username.',
-          'error'
-        );
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'Save Username';
-        }
-      }
-    });
+    }
+  });
 }
