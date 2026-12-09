@@ -1,21 +1,1006 @@
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Yohai Is a Dev</title><link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Yohai Is a Dev — A place for projects, experiments, games and things worth sharing." />
+  <title>Yohai Is a Dev — Developer Platform</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/animations.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script><script defer src="app.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="#home">YOHAl <span>IS A DEV</span></a><nav><a href="#projects">פרויקטים</a><a href="#links">אתרים</a><a href="#community">קהילה</a></nav><div id="account"><button id="openAuth" class="btn">התחברות</button></div></header>
-<main id="home">
-<section class="hero"><div class="eyebrow">DEVELOP • CREATE • SHARE</div><h1>בונים את <span>הדבר הבא.</span></h1><p>הבית של הפרויקטים, האתרים והיצירות של הקהילה.</p><a class="btn primary" href="#projects">גלו פרויקטים <span>↙</span></a><div class="hero-mark">Y.</div></section>
-<section id="projects" class="section"><div class="section-head"><div><small>01 / SHOWCASE</small><h2>פרויקטים</h2></div><button class="btn admin-only" data-add="projects">+ פרויקט חדש</button></div><div id="projectsGrid" class="grid"></div></section>
-<section id="links" class="section"><div class="section-head"><div><small>02 / THE WEB</small><h2>אתרים מומלצים</h2></div><button class="btn admin-only" data-add="links">+ הוסף אתר</button></div><div id="linksGrid" class="grid"></div></section>
-<section id="community" class="section"><div class="section-head"><div><small>03 / COMMUNITY</small><h2>לוח הקהילה</h2></div></div><div class="postbox"><textarea id="postText" placeholder="מה חדש? שתפו את הקהילה..."></textarea><button id="sendPost" class="btn primary">פרסום</button></div><div id="posts" class="posts"></div></section>
-<section class="section about"><small>ABOUT</small><h2>מקום אחד. רעיונות בלי סוף.</h2><p>Yohai Is a Dev הוא מקום לשתף פרויקטים, לגלות אתרים ולבנות דברים ביחד.</p></section>
-</main>
-<footer>© <span id="year"></span> Yohai Is a Dev <span>— נבנה ביצירתיות.</span></footer>
-<dialog id="authDialog"><form method="dialog" class="dialog-card"><button class="x" value="cancel">×</button><small>WELCOME BACK</small><h2 id="authTitle">התחברות</h2><input id="email" type="email" placeholder="כתובת אימייל" required><input id="password" type="password" placeholder="סיסמה" required minlength="6"><input id="username" placeholder="שם משתמש (בהרשמה)" maxlength="24"><div class="actions"><button id="authSubmit" class="btn primary" type="button">התחברות</button><button id="toggleAuth" class="linkbtn" type="button">אין לך חשבון? הרשמה</button></div><p id="authMsg" class="msg"></p></form></dialog>
-<dialog id="itemDialog"><form method="dialog" class="dialog-card"><button class="x" value="cancel">×</button><small>NEW CONTENT</small><h2 id="itemTitle">הוספת פריט</h2><input id="itemName" placeholder="כותרת" required><input id="itemUrl" placeholder="קישור (https://...)" type="url"><textarea id="itemDesc" placeholder="תיאור קצר"></textarea><button id="saveItem" class="btn primary" type="button">שמירה</button><p id="itemMsg" class="msg"></p></form></dialog>
-</body></html>
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+  <div class="bg-glow-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-glow-orb orb-2" aria-hidden="true"></div>
+
+  <!-- Banned User Lockout Banner -->
+  <div id="banned-screen" class="banned-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="banned-card glass-panel">
+      <div class="banned-icon">⛔</div>
+      <h1>Account Suspended</h1>
+      <p>Your account has been restricted by platform administrators due to a violation of community guidelines.</p>
+      <div class="banned-meta">
+        <span>Status: <strong>BANNED</strong></span>
+      </div>
+      <button id="banned-logout-btn" class="btn btn-danger">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Maintenance Mode Banner -->
+  <div id="maintenance-banner" class="maintenance-bar hidden">
+    <span class="pulse-dot warning"></span>
+    <span id="maintenance-message">Platform Maintenance Mode is active. Some features may be restricted.</span>
+  </div>
+
+  <!-- Live Projects Ticker Bar -->
+  <header class="live-ticker-bar" aria-label="Live Projects Feed">
+    <div class="ticker-badge">
+      <span class="pulse-dot cyan"></span>
+      <span>LIVE DEPLOYMENTS</span>
+    </div>
+    <div class="ticker-viewport">
+      <div id="live-projects-track" class="ticker-track">
+        <span class="ticker-placeholder">Connecting to live project stream...</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Modern Sidebar -->
+    <aside id="app-sidebar" class="sidebar glass-panel" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <a href="#home" class="brand-link" data-nav="home">
+          <img src="./assets/logo.svg" alt="Yohai Is a Dev Logo" class="brand-logo" />
+        </a>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close Sidebar">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">PLATFORM</div>
+        <button class="nav-item active" data-nav="home">
+          <span class="nav-icon">⌂</span>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" data-nav="projects">
+          <span class="nav-icon">◈</span>
+          <span>Projects</span>
+          <span id="nav-projects-count" class="nav-pill">0</span>
+        </button>
+        <button class="nav-item" data-nav="games">
+          <span class="nav-icon">❖</span>
+          <span>Mini Games</span>
+          <span class="nav-pill neon-purple">6</span>
+        </button>
+        <button class="nav-item" data-nav="community">
+          <span class="nav-icon">⌘</span>
+          <span>Community</span>
+        </button>
+
+        <div class="nav-section-label">ACCOUNT & SYSTEM</div>
+        <button class="nav-item" data-nav="profile">
+          <span class="nav-icon">◉</span>
+          <span>My Profile</span>
+        </button>
+        <button id="nav-admin-btn" class="nav-item hidden" data-nav="admin">
+          <span class="nav-icon">⚡</span>
+          <span>Admin Panel</span>
+          <span class="nav-pill neon-cyan">STAFF</span>
+        </button>
+        <button class="nav-item" data-nav="settings">
+          <span class="nav-icon">⚙</span>
+          <span>Settings</span>
+        </button>
+        <button class="nav-item" data-nav="about">
+          <span class="nav-icon">ℹ</span>
+          <span>About</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebar-connection-status" class="status-card">
+          <div class="status-row">
+            <span id="db-status-dot" class="pulse-dot warning"></span>
+            <span id="db-status-text" class="mono-xs">Checking Supabase...</span>
+          </div>
+          <div class="status-sub mono-xs">GitHub Pages • v1.0</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Navbar -->
+      <nav class="top-navbar glass-panel">
+        <div class="navbar-left">
+          <button id="sidebar-toggle-btn" class="icon-btn mobile-only" aria-label="Open Navigation">☰</button>
+          <div class="breadcrumb">
+            <span class="breadcrumb-root mono-xs">~/yohai-dev</span>
+            <span class="breadcrumb-sep">/</span>
+            <span id="current-page-title" class="breadcrumb-current">home</span>
+          </div>
+        </div>
+
+        <div class="navbar-right">
+          <button id="quick-search-btn" class="btn btn-ghost btn-sm" title="Jump to Projects Search">
+            <span>⌕ Search Projects</span>
+          </button>
+
+          <!-- Guest Auth Actions -->
+          <div id="auth-guest-actions" class="auth-actions">
+            <button id="open-login-btn" class="btn btn-ghost btn-sm">Log In</button>
+            <button id="open-signup-btn" class="btn btn-primary btn-sm">Sign Up</button>
+          </div>
+
+          <!-- Authenticated User Pill -->
+          <div id="auth-user-actions" class="user-menu hidden">
+            <button id="user-profile-pill" class="user-pill" data-nav="profile">
+              <img src="./assets/default-avatar.svg" alt="Avatar" class="user-avatar-sm" />
+              <span id="navbar-username" class="user-name">Developer</span>
+              <span id="navbar-role-badge" class="role-badge role-user">USER</span>
+            </button>
+            <button id="navbar-logout-btn" class="btn btn-ghost btn-sm" title="Sign Out">Logout</button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Page Viewport -->
+      <main id="main-content" class="content-area">
+
+        <!-- ==================== 1. HOME VIEW ==================== -->
+        <section id="view-home" class="page-view active">
+          <div class="hero-card glass-panel">
+            <div class="hero-content">
+              <div class="hero-eyebrow">
+                <span class="pulse-dot cyan"></span>
+                <span class="mono-xs">SYSTEM ONLINE // DEVELOPER SANDBOX & LAB</span>
+              </div>
+              <h1 id="hero-site-title" class="hero-title">Yohai Is a Dev</h1>
+              <p id="hero-site-description" class="hero-subtitle">
+                A place for projects, experiments, games and things worth sharing. Built for speed, clean architecture, and interactive exploration.
+              </p>
+              <div class="hero-cta-group">
+                <button class="btn btn-primary btn-lg" data-nav="projects">
+                  <span>Explore Projects</span>
+                  <span>→</span>
+                </button>
+                <button class="btn btn-secondary btn-lg" data-nav="community">
+                  <span>Join Community</span>
+                </button>
+                <button class="btn btn-ghost btn-lg" data-nav="games">
+                  <span>Play Mini Games</span>
+                </button>
+              </div>
+            </div>
+            <div class="hero-terminal">
+              <div class="terminal-header">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+                <span class="mono-xs terminal-title">yohai@dev-core:~</span>
+              </div>
+              <pre class="terminal-body"><code><span class="t-prompt">$</span> whoami
+<span class="t-out">yohai — full-stack builder &amp; creator</span>
+<span class="t-prompt">$</span> status --stack
+<span class="t-out">Frontend : Vanilla JS + Cyber UI</span>
+<span class="t-out">Backend  : Supabase PostgreSQL + RLS</span>
+<span class="t-out">Hosting  : GitHub Pages Edge</span>
+<span class="t-prompt">$</span> <span class="t-cursor">█</span></code></pre>
+            </div>
+          </div>
+
+          <!-- Platform Telemetry / Statistics -->
+          <div class="stats-grid">
+            <div class="stat-card glass-panel">
+              <div class="stat-label">TOTAL PROJECTS</div>
+              <div id="home-stat-projects" class="stat-value cyan">--</div>
+              <div class="stat-foot mono-xs">Live repository items</div>
+            </div>
+            <div class="stat-card glass-panel">
+              <div class="stat-label">COMMUNITY POSTS</div>
+              <div id="home-stat-posts" class="stat-value purple">--</div>
+              <div class="stat-foot mono-xs">Developer discussions</div>
+            </div>
+            <div class="stat-card glass-panel">
+              <div class="stat-label">REGISTERED DEVS</div>
+              <div id="home-stat-users" class="stat-value blue">--</div>
+              <div class="stat-foot mono-xs">Verified profiles</div>
+            </div>
+            <div class="stat-card glass-panel">
+              <div class="stat-label">ARCADE MODULES</div>
+              <div class="stat-value green">6</div>
+              <div class="stat-foot mono-xs">Playable browser games</div>
+            </div>
+          </div>
+
+          <!-- Featured Projects -->
+          <div class="section-block">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Featured Projects</h2>
+                <p class="section-desc">Highlighted builds, experiments, and curated resources.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-nav="projects">View All →</button>
+            </div>
+            <div id="home-featured-projects" class="cards-grid">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+          </div>
+
+          <!-- Split Grid: Latest Projects & Recent Community Posts -->
+          <div class="home-dual-grid">
+            <div class="section-block">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Latest Projects</h2>
+                  <p class="section-desc">Most recently deployed entries.</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-nav="projects">All Projects</button>
+              </div>
+              <div id="home-latest-projects" class="stack-list">
+                <div class="loading-spinner"></div>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <div class="section-header">
+                <div>
+                  <h2 class="section-title">Recent Community Posts</h2>
+                  <p class="section-desc">Latest updates from the developer feed.</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-nav="community">Open Feed</button>
+              </div>
+              <div id="home-recent-posts" class="stack-list">
+                <div class="loading-spinner"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. PROJECTS VIEW ==================== -->
+        <section id="view-projects" class="page-view hidden">
+          <div class="page-header-bar">
+            <div>
+              <h1 class="page-title">Projects Directory</h1>
+              <p class="page-subtitle">Explore applications, open-source tools, and curated developer links.</p>
+            </div>
+            <div class="page-actions">
+              <button id="open-add-project-btn" class="btn btn-primary hidden">
+                <span>+ New Project</span>
+              </button>
+              <button id="open-suggest-project-btn" class="btn btn-secondary hidden">
+                <span>+ Suggest Project</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Controls -->
+          <div class="toolbar glass-panel">
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input type="search" id="projects-search-input" class="form-input" placeholder="Search by title, description, creator, or URL..." />
+            </div>
+            <div class="filter-group">
+              <select id="projects-filter-select" class="form-select" aria-label="Filter Projects">
+                <option value="all">All Projects</option>
+                <option value="featured">Featured Only</option>
+                <option value="github">GitHub Repos</option>
+                <option value="live">Live Web Apps</option>
+                <option value="mine">Created by Me</option>
+              </select>
+              <select id="projects-sort-select" class="form-select" aria-label="Sort Projects">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="az">Title (A → Z)</option>
+                <option value="za">Title (Z → A)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Projects Grid -->
+          <div id="projects-grid" class="cards-grid">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. MINI GAMES VIEW ==================== -->
+        <section id="view-games" class="page-view hidden">
+          <div class="page-header-bar">
+            <div>
+              <h1 class="page-title">Cyber Arcade — Mini Games</h1>
+              <p class="page-subtitle">Six interactive browser games with keyboard &amp; touch controls and local high scores.</p>
+            </div>
+          </div>
+
+          <!-- Game Selector Hub -->
+          <div id="games-hub-grid" class="games-grid">
+            <div class="game-select-card glass-panel" data-game="snake">
+              <div class="game-badge">ARCADE</div>
+              <div class="game-icon">🐍</div>
+              <h3>Neon Snake</h3>
+              <p>Navigate the cyber grid, collect energy nodes, and avoid colliding with walls or your tail.</p>
+              <div class="game-meta mono-xs">Best: <span id="best-score-snake">0</span></div>
+              <button class="btn btn-primary btn-block launch-game-btn" data-game="snake">Launch Game</button>
+            </div>
+
+            <div class="game-select-card glass-panel" data-game="tictactoe">
+              <div class="game-badge">STRATEGY</div>
+              <div class="game-icon">✕○</div>
+              <h3>Tic Tac Toe AI</h3>
+              <p>Challenge a tactical AI or play local 2-player mode on a glowing 3×3 matrix.</p>
+              <div class="game-meta mono-xs">Wins: <span id="best-score-tictactoe">0</span></div>
+              <button class="btn btn-primary btn-block launch-game-btn" data-game="tictactoe">Launch Game</button>
+            </div>
+
+            <div class="game-select-card glass-panel" data-game="memory">
+              <div class="game-badge">COGNITIVE</div>
+              <div class="game-icon">❖</div>
+              <h3>Memory Match</h3>
+              <p>Flip encrypted cyber glyphs and match all pairs in the fewest moves possible.</p>
+              <div class="game-meta mono-xs">Best Moves: <span id="best-score-memory">--</span></div>
+              <button class="btn btn-primary btn-block launch-game-btn" data-game="memory">Launch Game</button>
+            </div>
+
+            <div class="game-select-card glass-panel" data-game="reaction">
+              <div class="game-badge">REFLEX</div>
+              <div class="game-icon">⚡</div>
+              <h3>Reaction Test</h3>
+              <p>Measure your neural response latency in milliseconds when the signal turns neon green.</p>
+              <div class="game-meta mono-xs">Best: <span id="best-score-reaction">--</span> ms</div>
+              <button class="btn btn-primary btn-block launch-game-btn" data-game="reaction">Launch Game</button>
+            </div>
+
+            <div class="game-select-card glass-panel" data-game="guessing">
+              <div class="game-badge">LOGIC</div>
+              <div class="game-icon">🔢</div>
+              <h3>Number Guessing</h3>
+              <p>Crack the 1–100 security code using binary-search intuition and system hints.</p>
+              <div class="game-meta mono-xs">Best Tries: <span id="best-score-guessing">--</span></div>
+              <button class="btn btn-primary btn-block launch-game-btn" data-game="guessing">Launch Game</button>
+            </div>
+
+            <div class="game-select-card glass-panel" data-game="clickspeed">
+              <div class="game-badge">SPEED</div>
+              <div class="game-icon">🖱️</div>
+              <h3>Click Speed Test</h3>
+              <p>Test your clicks-per-second (CPS) burst speed over a 5-second high-intensity sprint.</p>
+              <div class="game-meta mono-xs">Best CPS: <span id="best-score-clickspeed">0.0</span></div>
+              <button class="btn btn-primary btn-block launch-game-btn" data-game="clickspeed">Launch Game</button>
+            </div>
+          </div>
+
+          <!-- Active Game Stage -->
+          <div id="game-stage-container" class="game-stage glass-panel hidden">
+            <div class="game-stage-topbar">
+              <button id="game-back-btn" class="btn btn-ghost btn-sm">← Back to Arcade</button>
+              <h2 id="active-game-title">Game Title</h2>
+              <div class="game-hud">
+                <span class="hud-pill">Status: <strong id="game-status-text">READY</strong></span>
+                <span class="hud-pill">Score: <strong id="game-score-text">0</strong></span>
+              </div>
+            </div>
+
+            <!-- Start Screen Overlay -->
+            <div id="game-start-screen" class="game-overlay-box">
+              <div id="game-start-icon" class="game-overlay-icon">🎮</div>
+              <h3 id="game-start-heading">Ready to Play?</h3>
+              <p id="game-instructions-text" class="game-instructions">Instructions load here.</p>
+              <button id="game-start-btn" class="btn btn-primary btn-lg">Start Game</button>
+            </div>
+
+            <!-- Interactive Game Canvas / Board -->
+            <div id="game-play-area" class="game-play-area hidden"></div>
+
+            <!-- Game Over Screen Overlay -->
+            <div id="game-over-screen" class="game-overlay-box hidden">
+              <div class="game-overlay-icon">🏁</div>
+              <h3 id="game-over-heading">Round Complete</h3>
+              <p id="game-over-summary" class="game-instructions">Final score details.</p>
+              <div class="game-over-actions">
+                <button id="game-restart-btn" class="btn btn-primary">Restart</button>
+                <button id="game-exit-btn" class="btn btn-ghost">All Games</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. COMMUNITY VIEW ==================== -->
+        <section id="view-community" class="page-view hidden">
+          <div class="page-header-bar">
+            <div>
+              <h1 class="page-title">Developer Community</h1>
+              <p class="page-subtitle">Share thoughts, code snippets, feedback, and updates with fellow builders.</p>
+            </div>
+          </div>
+
+          <!-- Post Composer -->
+          <div id="community-composer-card" class="glass-panel composer-card">
+            <div id="community-guest-notice" class="guest-callout">
+              <p>You are browsing as a guest. Log in or create a free developer account to post in the community.</p>
+              <div class="callout-actions">
+                <button class="btn btn-primary btn-sm" id="community-login-trigger">Log In to Post</button>
+              </div>
+            </div>
+
+            <form id="community-post-form" class="hidden">
+              <div class="composer-header">
+                <span class="mono-xs">NEW TRANSMISSION</span>
+                <span id="post-char-counter" class="mono-xs">0 / 1000</span>
+              </div>
+              <textarea
+                id="community-post-input"
+                class="form-textarea"
+                rows="3"
+                maxlength="1000"
+                placeholder="What are you building or experimenting with today?"
+                required
+              ></textarea>
+              <div class="composer-footer">
+                <span class="mono-xs text-muted">Keep it constructive. Max 1,000 characters.</span>
+                <button type="submit" id="submit-post-btn" class="btn btn-primary">Publish Post</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Community Feed -->
+          <div id="community-feed-list" class="feed-list">
+            <div class="loading-spinner"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. MY PROFILE VIEW ==================== -->
+        <section id="view-profile" class="page-view hidden">
+          <div class="page-header-bar">
+            <div>
+              <h1 class="page-title">My Profile</h1>
+              <p class="page-subtitle">Manage your public developer identity and view your activity.</p>
+            </div>
+          </div>
+
+          <div id="profile-guest-state" class="empty-state glass-panel">
+            <div class="empty-icon">🔐</div>
+            <h3>Authentication Required</h3>
+            <p>Sign in to view your developer profile, role privileges, and contributions.</p>
+            <button id="profile-login-btn" class="btn btn-primary">Sign In / Create Account</button>
+          </div>
+
+          <div id="profile-authenticated-state" class="profile-layout hidden">
+            <div class="profile-card glass-panel">
+              <div class="profile-banner"></div>
+              <div class="profile-avatar-wrap">
+                <img src="./assets/default-avatar.svg" alt="Profile Avatar" class="profile-avatar-lg" />
+              </div>
+              <div class="profile-info">
+                <div class="profile-title-row">
+                  <h2 id="profile-display-username">Username</h2>
+                  <span id="profile-role-badge" class="role-badge role-user">USER</span>
+                </div>
+                <p id="profile-email-text" class="mono-xs text-muted">user@example.com</p>
+                <div class="profile-meta-grid">
+                  <div class="meta-item">
+                    <span class="meta-label">USER ID</span>
+                    <span id="profile-uuid-text" class="mono-xs">--</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">JOINED</span>
+                    <span id="profile-joined-text" class="mono-xs">--</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">ACCOUNT STATUS</span>
+                    <span id="profile-status-text" class="mono-xs text-green">ACTIVE</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-edit-card glass-panel">
+              <h3>Update Profile</h3>
+              <form id="profile-update-form" class="form-stack">
+                <div class="form-group">
+                  <label for="profile-username-input" class="form-label">Display Username</label>
+                  <input
+                    type="text"
+                    id="profile-username-input"
+                    class="form-input"
+                    minlength="3"
+                    maxlength="30"
+                    pattern="^[a-zA-Z0-9_.-]+$"
+                    required
+                  />
+                  <small class="form-hint">3–30 characters. Letters, numbers, underscores, dots, and hyphens allowed.</small>
+                </div>
+                <button type="submit" id="save-profile-btn" class="btn btn-primary">Save Username</button>
+              </form>
+
+              <hr class="divider" />
+
+              <h3>Your Contributions</h3>
+              <div class="stats-mini-row">
+                <div class="mini-stat">
+                  <span id="profile-posts-count" class="mini-stat-val">0</span>
+                  <span class="mini-stat-lbl">Community Posts</span>
+                </div>
+                <div class="mini-stat">
+                  <span id="profile-projects-count" class="mini-stat-val">0</span>
+                  <span class="mini-stat-lbl">Projects Created</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. ADMIN PANEL VIEW ==================== -->
+        <section id="view-admin" class="page-view hidden">
+          <div class="page-header-bar">
+            <div>
+              <h1 class="page-title">Command Center — Admin Panel</h1>
+              <p class="page-subtitle">Role-verified platform administration, moderation, and configuration.</p>
+            </div>
+            <span id="admin-panel-role-pill" class="role-badge role-admin">STAFF</span>
+          </div>
+
+          <div id="admin-unauthorized-state" class="empty-state glass-panel">
+            <div class="empty-icon">🛡️</div>
+            <h3>Restricted Access</h3>
+            <p>Administrator or Owner privileges are required to access this terminal.</p>
+          </div>
+
+          <div id="admin-workspace" class="admin-layout hidden">
+            <!-- Internal Admin Sidebar -->
+            <aside class="admin-sidebar glass-panel">
+              <button class="admin-tab-btn active" data-admin-tab="overview">
+                <span>📊</span> Overview
+              </button>
+              <button class="admin-tab-btn" data-admin-tab="projects">
+                <span>◈</span> Projects Management
+              </button>
+              <button class="admin-tab-btn" data-admin-tab="users">
+                <span>👥</span> Users Management
+              </button>
+              <button class="admin-tab-btn owner-only-tab" data-admin-tab="admins">
+                <span>👑</span> Admin Management
+              </button>
+              <button class="admin-tab-btn" data-admin-tab="bans">
+                <span>🚫</span> Ban Management
+              </button>
+              <button class="admin-tab-btn" data-admin-tab="community">
+                <span>💬</span> Community Management
+              </button>
+              <button class="admin-tab-btn owner-only-tab" data-admin-tab="sitesettings">
+                <span>⚙️</span> Site Settings
+              </button>
+              <button class="admin-tab-btn" data-admin-tab="security">
+                <span>🔒</span> Security &amp; RLS
+              </button>
+            </aside>
+
+            <!-- Admin Tab Content -->
+            <div class="admin-content glass-panel">
+              <!-- Tab 1: Overview -->
+              <div id="admin-tab-overview" class="admin-tab-panel active">
+                <h2>Platform Overview</h2>
+                <div class="stats-grid">
+                  <div class="stat-card">
+                    <div class="stat-label">TOTAL USERS</div>
+                    <div id="admin-stat-users" class="stat-value blue">0</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-label">TOTAL PROJECTS</div>
+                    <div id="admin-stat-projects" class="stat-value cyan">0</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-label">TOTAL POSTS</div>
+                    <div id="admin-stat-posts" class="stat-value purple">0</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="stat-label">BANNED ACCOUNTS</div>
+                    <div id="admin-stat-banned" class="stat-value red">0</div>
+                  </div>
+                </div>
+                <div class="admin-section-box">
+                  <h3>Recent Platform Activity</h3>
+                  <div id="admin-recent-activity" class="stack-list">
+                    <p class="text-muted">Loading recent records...</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 2: Projects Management -->
+              <div id="admin-tab-projects" class="admin-tab-panel hidden">
+                <div class="panel-header-row">
+                  <h2>Projects Management</h2>
+                  <button id="admin-new-project-btn" class="btn btn-primary btn-sm">+ Add Project</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="cyber-table">
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>URL</th>
+                        <th>Creator</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-projects-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Tab 3: Users Management -->
+              <div id="admin-tab-users" class="admin-tab-panel hidden">
+                <div class="panel-header-row">
+                  <h2>Users Directory</h2>
+                  <input type="search" id="admin-users-search" class="form-input input-sm" placeholder="Filter users..." />
+                </div>
+                <div class="table-responsive">
+                  <table class="cyber-table">
+                    <thead>
+                      <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Quick Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-users-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Tab 4: Admin Management (Owner Only) -->
+              <div id="admin-tab-admins" class="admin-tab-panel hidden">
+                <h2>Admin Role Management (Owner Only)</h2>
+                <p class="text-muted">Promote verified developers to Admin or revoke Admin privileges. Owner roles are immutable via UI.</p>
+                <div class="table-responsive">
+                  <table class="cyber-table">
+                    <thead>
+                      <tr>
+                        <th>Username</th>
+                        <th>Current Role</th>
+                        <th>UUID</th>
+                        <th>Role Control</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-roles-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Tab 5: Ban Management -->
+              <div id="admin-tab-bans" class="admin-tab-panel hidden">
+                <h2>Ban &amp; Suspension Management</h2>
+                <p class="text-muted">Admins can ban/unban standard users. Only the Owner can manage bans on Admin accounts.</p>
+                <div class="table-responsive">
+                  <table class="cyber-table">
+                    <thead>
+                      <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Ban Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-bans-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Tab 6: Community Management -->
+              <div id="admin-tab-community" class="admin-tab-panel hidden">
+                <h2>Community Moderation</h2>
+                <div class="table-responsive">
+                  <table class="cyber-table">
+                    <thead>
+                      <tr>
+                        <th>Author</th>
+                        <th>Message Excerpt</th>
+                        <th>Posted</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-posts-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Tab 7: Site Settings (Owner Only) -->
+              <div id="admin-tab-sitesettings" class="admin-tab-panel hidden">
+                <h2>Global Site Settings (Owner Only)</h2>
+                <p class="text-muted">Configure platform-wide metadata, community posting permissions, and maintenance mode.</p>
+                <form id="admin-site-settings-form" class="form-stack">
+                  <div class="form-group">
+                    <label for="setting-site-title" class="form-label">Platform Title</label>
+                    <input type="text" id="setting-site-title" class="form-input" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setting-site-desc" class="form-label">Hero Description</label>
+                    <textarea id="setting-site-desc" class="form-textarea" rows="2" required></textarea>
+                  </div>
+                  <div class="form-group checkbox-row">
+                    <input type="checkbox" id="setting-allow-suggestions" />
+                    <label for="setting-allow-suggestions">Allow regular users to submit project suggestions (saved to site_links)</label>
+                  </div>
+                  <div class="form-group checkbox-row">
+                    <input type="checkbox" id="setting-maintenance-mode" />
+                    <label for="setting-maintenance-mode">Enable Maintenance Banner across site</label>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Save Site Configuration</button>
+                </form>
+
+                <hr class="divider" />
+                <h3>User Project Suggestions (site_links)</h3>
+                <div id="admin-suggestions-list" class="stack-list"></div>
+              </div>
+
+              <!-- Tab 8: Security -->
+              <div id="admin-tab-security" class="admin-tab-panel hidden">
+                <h2>Security &amp; Database Posture</h2>
+                <div class="security-checklist">
+                  <div class="sec-item">
+                    <span class="sec-badge pass">ENFORCED</span>
+                    <div>
+                      <strong>Row-Level Security (RLS)</strong>
+                      <p class="text-muted">All tables enforce PostgreSQL RLS policies verifying <code>auth.uid()</code>, <code>is_staff()</code>, and <code>my_role()</code>.</p>
+                    </div>
+                  </div>
+                  <div class="sec-item">
+                    <span class="sec-badge pass">ENFORCED</span>
+                    <div>
+                      <strong>Privilege Escalation Protection</strong>
+                      <p class="text-muted">Database triggers and RLS prevent users from self-updating <code>role</code> or <code>is_banned</code> columns.</p>
+                    </div>
+                  </div>
+                  <div class="sec-item">
+                    <span class="sec-badge pass">ENFORCED</span>
+                    <div>
+                      <strong>Client Key Isolation</strong>
+                      <p class="text-muted">Only the public anon key is exposed in <code>config.js</code>. No <code>service_role</code> keys exist in the repository.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. SETTINGS VIEW ==================== -->
+        <section id="view-settings" class="page-view hidden">
+          <div class="page-header-bar">
+            <div>
+              <h1 class="page-title">Preferences &amp; Settings</h1>
+              <p class="page-subtitle">Customize your local interface experience and inspect connection diagnostics.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="glass-panel setting-card">
+              <h3>Interface &amp; Visual Effects</h3>
+              <div class="setting-row">
+                <div>
+                  <strong>Neon Glow Intensity</strong>
+                  <p class="text-muted">Enable ambient cyber glow and animated background grid.</p>
+                </div>
+                <input type="checkbox" id="pref-neon-glow" checked />
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Live Projects Ticker</strong>
+                  <p class="text-muted">Display the scrolling deployment ticker at the top of the screen.</p>
+                </div>
+                <input type="checkbox" id="pref-live-ticker" checked />
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Compact Cards Density</strong>
+                  <p class="text-muted">Reduce padding on project and community cards.</p>
+                </div>
+                <input type="checkbox" id="pref-compact-mode" />
+              </div>
+              <button id="reset-local-prefs-btn" class="btn btn-ghost btn-sm">Reset Local Preferences</button>
+            </div>
+
+            <div class="glass-panel setting-card">
+              <h3>Supabase Connection Diagnostics</h3>
+              <div class="diag-list mono-xs">
+                <div class="diag-row">
+                  <span>Endpoint:</span>
+                  <span id="diag-supabase-url">https://okkalzqrtusospewbggc.supabase.co</span>
+                </div>
+                <div class="diag-row">
+                  <span>Key Status:</span>
+                  <span id="diag-key-status">Checking...</span>
+                </div>
+                <div class="diag-row">
+                  <span>Auth Session:</span>
+                  <span id="diag-session-status">Guest</span>
+                </div>
+                <div class="diag-row">
+                  <span>Active Role:</span>
+                  <span id="diag-role-status">none</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 8. ABOUT VIEW ==================== -->
+        <section id="view-about" class="page-view hidden">
+          <div class="page-header-bar">
+            <div>
+              <h1 class="page-title">About Yohai Is a Dev</h1>
+              <p class="page-subtitle">Architecture, vision, and technical stack behind this platform.</p>
+            </div>
+          </div>
+
+          <div class="about-grid">
+            <div class="glass-panel about-card">
+              <h2>The Platform</h2>
+              <p>
+                <strong>Yohai Is a Dev</strong> is a production developer hub designed to showcase software engineering projects, host playable browser mini-games, and foster a focused builder community.
+              </p>
+              <p>
+                Built with zero heavy framework overhead, it runs directly on static edge hosting (GitHub Pages) while leveraging Supabase PostgreSQL, Auth, Realtime, and Row-Level Security for enterprise-grade backend protection.
+              </p>
+            </div>
+
+            <div class="glass-panel about-card">
+              <h2>Core Architecture</h2>
+              <ul class="tech-list">
+                <li><strong>Frontend:</strong> Semantic HTML5, Modular CSS3 (Glassmorphism + Neon UI), Vanilla ES6+ JavaScript</li>
+                <li><strong>Authentication:</strong> Supabase Auth with persistent sessions &amp; automatic profile provisioning</li>
+                <li><strong>Database &amp; Security:</strong> PostgreSQL with strict Row-Level Security (RLS), RPC functions (<code>manage_admin</code>, <code>manage_ban</code>), and role-based access control</li>
+                <li><strong>Deployment:</strong> Static GitHub Pages compatible with <code>.nojekyll</code></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Auth Modal (Login / Sign Up) -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3 id="auth-modal-title">Log In to Yohai Is a Dev</h3>
+        <button class="icon-btn modal-close-btn" data-close-modal="auth-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login-btn" class="auth-tab active">Log In</button>
+        <button id="tab-signup-btn" class="auth-tab">Sign Up</button>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <div class="form-group">
+          <label for="login-email" class="form-label">Email Address</label>
+          <input type="email" id="login-email" class="form-input" placeholder="you@domain.com" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password" class="form-label">Password</label>
+          <input type="password" id="login-password" class="form-input" placeholder="••••••••" required />
+        </div>
+        <div id="login-error-box" class="form-error hidden"></div>
+        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <form id="signup-form" class="form-stack hidden">
+        <div class="form-group">
+          <label for="signup-username" class="form-label">Username</label>
+          <input type="text" id="signup-username" class="form-input" placeholder="cyber_builder" minlength="3" maxlength="30" required />
+        </div>
+        <div class="form-group">
+          <label for="signup-email" class="form-label">Email Address</label>
+          <input type="email" id="signup-email" class="form-input" placeholder="you@domain.com" required />
+        </div>
+        <div class="form-group">
+          <label for="signup-password" class="form-label">Password (min 6 chars)</label>
+          <input type="password" id="signup-password" class="form-input" placeholder="••••••••" minlength="6" required />
+        </div>
+        <div id="signup-error-box" class="form-error hidden"></div>
+        <button type="submit" id="signup-submit-btn" class="btn btn-primary btn-block">Create Developer Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Project Editor / Suggestion Modal -->
+  <div id="project-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3 id="project-modal-title">Add New Project</h3>
+        <button class="icon-btn modal-close-btn" data-close-modal="project-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="project-form" class="form-stack">
+        <input type="hidden" id="project-edit-id" value="" />
+        <input type="hidden" id="project-form-mode" value="project" />
+        <div class="form-group">
+          <label for="project-title-input" class="form-label">Project Title</label>
+          <input type="text" id="project-title-input" class="form-input" placeholder="e.g. Neural Synth Engine" maxlength="100" required />
+        </div>
+        <div class="form-group">
+          <label for="project-url-input" class="form-label">Project URL</label>
+          <input type="url" id="project-url-input" class="form-input" placeholder="https://github.com/yohai2014c/..." required />
+        </div>
+        <div class="form-group">
+          <label for="project-desc-input" class="form-label">Description</label>
+          <textarea id="project-desc-input" class="form-textarea" rows="4" placeholder="Describe what this project does, stack used, and key features..." maxlength="1000" required></textarea>
+        </div>
+        <div id="project-form-error" class="form-error hidden"></div>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="project-modal">Cancel</button>
+          <button type="submit" id="project-submit-btn" class="btn btn-primary">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Project Details Inspector Modal -->
+  <div id="project-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-panel modal-lg">
+      <div class="modal-header">
+        <h3 id="detail-project-title">Project Details</h3>
+        <button class="icon-btn modal-close-btn" data-close-modal="project-detail-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="project-detail-body">
+        <div class="detail-meta-bar mono-xs">
+          <span>Creator: <strong id="detail-project-creator">Unknown</strong></span>
+          <span>•</span>
+          <span>Published: <strong id="detail-project-date">--</strong></span>
+        </div>
+        <p id="detail-project-description" class="detail-description"></p>
+        <div class="detail-url-box">
+          <span class="mono-xs text-muted">DEPLOYMENT / REPO URL:</span>
+          <a id="detail-project-url-link" href="#" target="_blank" rel="noopener noreferrer" class="mono-xs neon-link">https://...</a>
+        </div>
+      </div>
+      <div class="modal-footer-actions">
+        <div id="detail-staff-actions" class="staff-btn-group hidden">
+          <button id="detail-edit-btn" class="btn btn-secondary btn-sm">Edit</button>
+          <button id="detail-delete-btn" class="btn btn-danger btn-sm">Delete</button>
+        </div>
+        <a id="detail-launch-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open External Link ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-panel modal-sm">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title">Confirm Action</h3>
+        <button class="icon-btn modal-close-btn" data-close-modal="confirm-modal" aria-label="Close">✕</button>
+      </div>
+      <p id="confirm-modal-message" class="confirm-text">Are you sure you want to proceed?</p>
+      <div class="modal-footer-actions">
+        <button id="confirm-cancel-btn" class="btn btn-ghost">Cancel</button>
+        <button id="confirm-accept-btn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="./config.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

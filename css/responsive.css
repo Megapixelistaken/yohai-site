@@ -1,0 +1,104 @@
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .hero-card {
+    grid-template-columns: 1fr;
+    padding: 26px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .home-dual-grid,
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .admin-tab-btn {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    transform: translateX(-105%);
+    background: #060b19;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 16, 0.75);
+    z-index: 35;
+  }
+
+  .top-navbar {
+    padding: 0 14px;
+  }
+
+  #quick-search-btn {
+    display: none;
+  }
+
+  .content-area {
+    padding: 18px 14px;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .memory-grid {
+    grid-template-columns: repeat(4, 64px);
+    gap: 8px;
+  }
+
+  .mem-card {
+    width: 64px;
+    height: 64px;
+  }
+
+  .ttt-board {
+    grid-template-columns: repeat(3, 80px);
+  }
+
+  .ttt-cell {
+    width: 80px;
+    height: 80px;
+  }
+
+  .toast-container {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    max-width: none;
+  }
+}
