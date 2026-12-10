@@ -15,17 +15,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-<!-- Main styles -->
-<link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./css/components.css">
-<link rel="stylesheet" href="./css/animations.css">
-<link rel="stylesheet" href="./css/responsive.css">
-
-<!-- Main layout styles -->
-<link rel="stylesheet" href="./style.css">
-
-<!-- Responsive styles — must load last -->
-<link rel="stylesheet" href="./css/responsive.css">
+<!-- Site styles -->
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/animations.css">
+  <link rel="stylesheet" href="./css/responsive.css">
 </head>
 
 <body>
@@ -180,11 +174,7 @@
 
               <h1 class="hero-title">Yohai Is a Dev</h1>
 
-              <p class="hero-subtitle">
-                A place for projects, experiments, games and things worth sharing.
-              </p>
-
-              <div class="hero-cta-group">
+<div class="hero-cta-group">
                 <button class="btn btn-primary btn-lg" data-nav="projects">Explore Projects →</button>
                 <button class="btn btn-secondary btn-lg" data-nav="community">Join Community</button>
                 <button class="btn btn-ghost btn-lg" data-nav="games">Play Games</button>
@@ -530,42 +520,7 @@ $ status
     </div>
   </div>
 
-  <!-- AUTH MODAL -->
-  <div id="auth-modal" class="modal-backdrop" hidden>
-    <div class="modal-card glass-panel">
-      <div class="modal-header">
-        <h3 id="auth-modal-title">Sign In</h3>
-        <button class="icon-btn" data-close-modal="auth-modal" aria-label="Close">✕</button>
-      </div>
-
-      <form id="auth-form" class="form-stack">
-        <div class="form-group" id="auth-username-group" hidden>
-          <label for="auth-username" class="form-label">Username</label>
-          <input id="auth-username" class="form-input" type="text" minlength="3" maxlength="30">
-        </div>
-
-        <div class="form-group">
-          <label for="auth-email" class="form-label">Email</label>
-          <input id="auth-email" class="form-input" type="email" required>
-        </div>
-
-        <div class="form-group">
-          <label for="auth-password" class="form-label">Password</label>
-          <input id="auth-password" class="form-input" type="password" minlength="6" required>
-        </div>
-
-        <div id="auth-error" class="form-error" hidden></div>
-
-        <button id="auth-submit-btn" class="btn btn-primary btn-block" type="submit">
-          Sign In
-        </button>
-
-        <button id="auth-switch-btn" class="btn btn-ghost btn-block" type="button">
-          Create an account
-        </button>
-      </form>
-    </div>
-  </div>
+  
 
   <!-- PROJECT MODAL -->
   <div id="project-modal" class="modal-backdrop" hidden>

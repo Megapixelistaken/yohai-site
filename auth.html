@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b14">
+  <meta name="description" content="Sign in or create your Yohai Is a Dev account.">
+  <title>Account Access | Yohai Is a Dev</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/animations.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body class="auth-page-body">
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+  <div class="bg-glow-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-glow-orb orb-2" aria-hidden="true"></div>
+  <main class="auth-page-shell">
+    <a class="auth-back-link" href="./index.html">← Back to Yohai Is a Dev</a>
+    <section class="auth-page-card glass-panel">
+      <div class="auth-brand-mark"><img src="./assets/logo.svg" alt="" class="brand-logo"><span>YOHAI <b>IS A DEV</b></span></div>
+      <div class="auth-page-kicker"><span class="pulse-dot cyan"></span><span class="mono-xs">SECURE ACCOUNT PORTAL</span></div>
+      <h1 id="auth-page-title">Welcome back</h1>
+      <p id="auth-page-subtitle" class="auth-page-subtitle">Sign in to continue to your developer space.</p>
+      <form id="auth-page-form" class="form-stack" novalidate>
+        <div class="form-group" id="auth-page-username-wrap" hidden>
+          <label class="form-label" for="auth-page-username">Username</label>
+          <input class="form-input" id="auth-page-username" name="username" type="text" minlength="3" maxlength="30" autocomplete="username" placeholder="Your username">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="auth-page-email">Email address</label>
+          <input class="form-input" id="auth-page-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="auth-page-password">Password</label>
+          <input class="form-input" id="auth-page-password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters">
+        </div>
+        <p id="auth-page-error" class="form-error" role="alert" hidden></p>
+        <p id="auth-page-message" class="auth-page-message" role="status" hidden></p>
+        <button id="auth-page-submit" class="btn btn-primary btn-block auth-submit" type="submit">Sign In</button>
+      </form>
+      <div class="auth-page-divider"><span>OR</span></div>
+      <button id="auth-page-switch" class="btn btn-secondary btn-block" type="button">Create a new account</button>
+      <p class="auth-page-footnote">Your account is securely managed by Supabase.</p>
+    </section>
+    <p class="auth-page-copyright">© <span id="auth-year"></span> Yohai Is a Dev</p>
+  </main>
+  <script type="module" src="./js/auth-page.js"></script>
+</body>
+</html>
