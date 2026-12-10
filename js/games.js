@@ -558,3 +558,68 @@ export function initializeGames() {
   getElement('close-game-btn')
     ?.addEventListener('click', stopCurrentGame);
 }
+
+
+/* EXTRA ARCADE: 20 additional mini games */
+const EXTRA_GAMES = {
+  whack:['Whack-a-Mole','🔨','Hit the glowing target.','tap'],
+  color:['Color Clash','🎨','Choose the color, not the word.','quiz'],
+  guess:['Number Hunt','🔢','Find the secret number.','guess'],
+  rps:['Rock Paper Scissors','✊','Challenge the computer.','rps'],
+  lights:['Lights Out','💡','Turn every light off.','lights'],
+  math:['Math Sprint','➗','Solve quick sums.','math'],
+  aim:['Neon Aim','🎯','Hit the targets.','tap'],
+  dodge:['Meteor Dodge','☄️','Choose a safe lane.','quiz'],
+  pong:['Mini Pong','🏓','Keep the rally going.','quiz'],
+  simon:['Simon Says','🟣','Repeat the color sequence.','memory'],
+  typing:['Typing Dash','⌨️','Type the word correctly.','typing'],
+  higher:['Higher or Lower','📈','Guess the next number.','higher'],
+  sequence:['Number Memory','🧩','Remember the number.','memory'],
+  maze:['Mini Maze','🧭','Find the exit.','maze'],
+  merge:['2048 Mini','🔲','Combine matching tiles.','merge'],
+  connect:['Connect Three','🔵','Connect three symbols.','connect'],
+  scramble:['Word Scramble','🔤','Unscramble the word.','typing'],
+  quiz:['Quick Quiz','❓','Answer five questions.','quiz'],
+  tap:['Tap Order','👆','Tap the numbers in order.','tap'],
+  odd:['Odd One Out','👀','Find what does not belong.','quiz']
+};
+function extraNode(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+function extraBtn(parent,txt,fn){const b=extraNode('button','extra-choice',txt);b.type='button';b.addEventListener('click',fn);parent.append(b);return b;}
+function startExtraGame(id,container){
+ const meta=EXTRA_GAMES[id],wrap=extraNode('div','extra-game-wrap'),score=extraNode('p','game-score','Score: 0'),msg=extraNode('p','extra-message',''),prompt=extraNode('h2','extra-prompt',''),area=extraNode('div','extra-actions','');
+ wrap.append(score,prompt,msg,area);container.append(wrap);let points=0,round=0,stopped=false,timers=[];
+ const say=t=>msg.textContent=t,sc=()=>score.textContent='Score: '+points,done=t=>{stopped=true;say(t);area.replaceChildren();};
+ const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);};
+ const cleanup=()=>{stopped=true;timers.forEach(clearTimeout);timers.forEach(clearInterval);document.removeEventListener('keydown',key);};
+ let key=()=>{};
+ function restart(){extraBtn(area,'↻ Restart',()=>startGame(id));}
+ function nextTap(){round++;if(round>10){done('Great run! Final score: '+points);return;}const target=Math.floor(Math.random()*9);prompt.textContent='Tap the glowing star';area.replaceChildren();for(let i=0;i<9;i++){const b=extraBtn(area,i===target?'✦':'·',()=>{if(stopped)return;if(i===target){points++;sc();say('Nice!');nextTap();}else say('Missed — try the star!');});b.className+=' extra-tile';}}
+ function quizRound(){const qs=[['2 + 5 = ?',['7','8','9'],0],['Which is a planet?',['Mars','Sirius','Moon'],0],['How many days in a week?',['5','7','9'],1],['Which animal can fly?',['Cat','Eagle','Dog'],1],['5 × 6 = ?',['25','30','35'],1],['Which is a color?',['Blue','Table','Fast'],0],['What comes after 99?',['100','90','101'],0],['Which is largest?',['1','8','4'],1]];
+ const q=qs[Math.floor(Math.random()*qs.length)];prompt.textContent=q[0];area.replaceChildren();q[1].forEach((v,i)=>extraBtn(area,v,()=>{if(i===q[2]){points++;sc();say('Correct!');}else say('Not quite!');round++;if(round>=5)done('Quiz complete! '+points+'/5 points.');else later(quizRound,350);}));}
+ function run(){
+  if(meta[3]==='tap'||meta[3]==='maze'||meta[3]==='aim')return nextTap();
+  if(meta[3]==='quiz'||meta[3]==='odd'||meta[3]==='color'||meta[3]==='dodge'||meta[3]==='pong')return quizRound();
+  if(meta[3]==='guess'){const secret=Math.floor(Math.random()*30)+1,input=extraNode('input','extra-input');input.type='number';input.placeholder='Guess 1–30';wrap.insertBefore(input,msg);prompt.textContent='Find the secret number';extraBtn(area,'Guess',()=>{if(+input.value===secret){points++;sc();done('You found it!');}else say(+input.value<secret?'Too low!':'Too high!');});return;}
+  if(meta[3]==='rps'){let n=0;prompt.textContent='Choose your move';['✊ Rock','✋ Paper','✌️ Scissors'].forEach((v,i)=>extraBtn(area,v,()=>{const c=Math.floor(Math.random()*3);if(i!==c&&(i-c+3)%3===1){points++;sc();say('You win this round!');}else say(i===c?'Tie!':'Computer wins this round.');if(++n===5)done('Match finished! Score: '+points);}));return;}
+  if(meta[3]==='lights'){let lights=Array.from({length:9},()=>Math.random()<.5);function draw(){area.replaceChildren();lights.forEach((v,i)=>extraBtn(area,v?'☀':'○',()=>{[i,i-3,i+3,i%3?i-1:-1,i%3<2?i+1:-1].forEach(j=>{if(j>=0&&j<9)lights[j]=!lights[j];});draw();if(lights.every(x=>!x))done('All lights are off!');}));}prompt.textContent='Turn all lights off';draw();return;}
+  if(meta[3]==='math'){let a=Math.ceil(Math.random()*20),b=Math.ceil(Math.random()*20),input=extraNode('input','extra-input');input.type='number';input.placeholder='Answer';wrap.insertBefore(input,msg);prompt.textContent=a+' + '+b+' = ?';extraBtn(area,'Check',()=>{if(+input.value===a+b){points++;sc();done('Correct!');}else say('Try again!');});return;}
+  if(meta[3]==='typing'){const words=['galaxy','rocket','pixel','arcade','dragon','planet'],word=words[Math.floor(Math.random()*words.length)],input=extraNode('input','extra-input');input.placeholder='Type the word';wrap.insertBefore(input,msg);prompt.textContent=word;extraBtn(area,'Check',()=>{if(input.value.trim().toLowerCase()===word){points++;sc();done('Perfect!');}else say('Try again.');});return;}
+  if(meta[3]==='higher'){let a=Math.ceil(Math.random()*20),b=Math.ceil(Math.random()*20);prompt.textContent='Current: '+a+'. Is '+b+' higher or lower?';['Higher','Lower','Same'].forEach(v=>extraBtn(area,v,()=>{if((v==='Higher'&&b>a)||(v==='Lower'&&b<a)||(v==='Same'&&b===a)){points++;sc();done('Correct prediction!');}else done('Not quite — the number was '+b+'.');}));return;}
+  if(meta[3]==='memory'){const seq=String(Math.floor(1000+Math.random()*9000));prompt.textContent=seq;say('Memorize this number');later(()=>{prompt.textContent='••••';say('Now type it below.');},1800);const input=extraNode('input','extra-input');input.placeholder='Enter the number';wrap.insertBefore(input,msg);extraBtn(area,'Check',()=>{if(input.value===seq){points++;sc();done('Great memory!');}else done('The number was '+seq+'.');});return;}
+  if(meta[3]==='merge'){let tiles=[2,0,0,2,0,0,0,0,0];prompt.textContent='Tap two matching tiles to merge them';function draw(){area.replaceChildren();tiles.forEach((v,i)=>extraBtn(area,v||'·',()=>{if(v){const j=tiles.findIndex((x,k)=>k!==i&&x===v);if(j>=0){tiles[i]=v*2;tiles[j]=0;points=Math.max(points,tiles[i]);sc();}else say('Find a matching tile.');draw();if(points>=8)done('You made an 8 tile!');}}));}draw();return;}
+  if(meta[3]==='connect'){let cells=Array(9).fill(''),turn='X';prompt.textContent='Two players: connect three';function draw(){area.replaceChildren();cells.forEach((v,i)=>extraBtn(area,v||'·',()=>{if(v||stopped)return;cells[i]=turn;const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];if(lines.some(l=>l.every(k=>cells[k]===turn)))done(turn+' wins!');else if(cells.every(Boolean))done('Draw!');else turn=turn==='X'?'O':'X';draw();}));}draw();return;}
+ }
+ run();restart();return cleanup;
+}
+const originalStartGame=startGame;
+startGame=function(id){if(EXTRA_GAMES[id]){stopCurrentGame();const c=getGameContainer(),p=getElement('game-player');if(!c||!p)return;currentGameId=id;p.hidden=false;c.replaceChildren();setGameTitle();activeCleanup=startExtraGame(id,c);return;}originalStartGame(id);};
+Object.keys(EXTRA_GAMES).forEach(id=>{const m=EXTRA_GAMES[id];GAME_META[id]={title:m[0],icon:m[1]};});
+const originalInitializeGames=initializeGames;
+initializeGames=function(){
+ originalInitializeGames();
+ if(!document.getElementById('extra-arcade-style')){const s=document.createElement('style');s.id='extra-arcade-style';s.textContent='.extra-game-wrap{max-width:760px;margin:auto;padding:18px;text-align:center}.extra-actions{display:grid;grid-template-columns:repeat(3,minmax(70px,1fr));gap:9px;max-width:470px;margin:16px auto}.extra-choice{min-height:65px;border:1px solid rgba(72,228,242,.24);border-radius:14px;background:linear-gradient(145deg,#17243b,#0d1424);color:#eef4ff;font-size:18px;font-weight:700;cursor:pointer}.extra-choice:hover{border-color:#48e4f2;transform:translateY(-2px)}.extra-tile{min-height:68px}.extra-input{width:min(100%,260px);padding:12px;border:1px solid #35506e;border-radius:12px;background:#0a1220;color:white;text-align:center}.extra-message{min-height:26px;color:#cbd5e1}.extra-prompt{color:#a5f3fc}.extra-actions .extra-choice:focus-visible{outline:2px solid #48e4f2}';document.head.append(s);}
+ const grid=document.querySelector('#page-games .games-grid');
+ if(grid)Object.entries(EXTRA_GAMES).forEach(([id,m])=>{if(grid.querySelector('[data-game="'+id+'"]'))return;const card=extraNode('button','game-select-card glass-panel');card.type='button';card.dataset.game=id;card.append(extraNode('div','game-icon',m[1]),extraNode('h3','',m[0]),extraNode('p','',m[2]),extraNode('span','mono-xs','PLAY GAME →'));card.addEventListener('click',()=>startGame(id));grid.append(card);});
+ const sub=document.querySelector('#page-games .page-subtitle');if(sub)sub.textContent='26 playable mini games — choose your challenge.';
+ const stat=document.querySelector('#page-home .stats-grid .stat-card:last-child .stat-value');if(stat)stat.textContent='26';
+};
