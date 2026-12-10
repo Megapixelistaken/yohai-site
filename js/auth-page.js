@@ -1,4 +1,7 @@
-/** Dedicated sign-in / sign-up page for Yohai Is a Dev. */
+/**
+ * Dedicated sign-in / sign-up page for Yohai Is a Dev.
+ * Uses the existing Supabase auth module.
+ */
 import { signIn, signUp, getAuthState, initializeAuth } from './auth.js';
 
 const $ = (id) => document.getElementById(id);
@@ -20,12 +23,22 @@ function renderMode() {
 }
 
 $('auth-year').textContent = String(new Date().getFullYear());
+
 $('auth-page-switch').addEventListener('click', () => {
   mode = mode === 'signin' ? 'signup' : 'signin';
   const url = new URL(window.location.href);
   url.searchParams.set('mode', mode);
   window.history.replaceState({}, '', url);
   renderMode();
+});
+
+$('auth-password-toggle').addEventListener('click', () => {
+  const password = $('auth-page-password');
+  const show = password.type === 'password';
+  password.type = show ? 'text' : 'password';
+  $('auth-password-toggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  $('auth-password-toggle').setAttribute('aria-pressed', String(show));
+  $('auth-password-toggle').classList.toggle('is-visible', show);
 });
 
 $('auth-page-form').addEventListener('submit', async (event) => {
@@ -36,6 +49,7 @@ $('auth-page-form').addEventListener('submit', async (event) => {
   const email = $('auth-page-email').value.trim().toLowerCase();
   const password = $('auth-page-password').value;
   const username = $('auth-page-username').value.trim();
+
   errorBox.hidden = true;
   messageBox.hidden = true;
   button.disabled = true;
@@ -49,8 +63,6 @@ $('auth-page-form').addEventListener('submit', async (event) => {
         messageBox.hidden = false;
         window.location.replace('./index.html');
       } else {
-        messageBox.textContent = 'Account created. Check your email and confirm your address before signing in.';
-        messageBox.hidden = false;
         mode = 'signin';
         renderMode();
         messageBox.textContent = 'Account created. Check your email and confirm your address before signing in.';
@@ -73,6 +85,7 @@ $('auth-page-form').addEventListener('submit', async (event) => {
 });
 
 renderMode();
+
 try {
   await initializeAuth();
   if (getAuthState().isLoggedIn) window.location.replace('./index.html');
