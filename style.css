@@ -630,3 +630,13 @@ body.hide-ticker .top-navbar {
 .banned-meta { margin: 18px 0; color: #fca5a5; font-family: var(--font-mono); }
 
 .mobile-only { display: none; }
+/* GLOBAL VISIBILITY FIX */
+[hidden],
+.banned-overlay[hidden] {
+  display: none !important;
+}
+
+/* Show banned screen only when explicitly activated */
+.banned-overlay:not([hidden]) {
+  display: flex;
+}
