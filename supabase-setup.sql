@@ -24,16 +24,37 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
 create or replace function public.my_role() returns text language sql stable security definer set search_path=public as $$ select role from public.profiles where id=auth.uid() and is_banned=false $$;
 create or replace function public.is_staff() returns boolean language sql stable security definer set search_path=public as $$ select coalesce(public.my_role() in ('owner','admin'),false) $$;
+-- SECURITY FIX: the caller's role/ban status is now read without the
+-- is_banned=false filter that let a banned caller's lookup return NULL.
+-- NULL compared with <> / NOT IN is NULL, and PL/pgSQL treats a NULL IF
+-- condition as false, which silently skipped the permission check below.
+-- Both functions now test caller_role/caller_banned with IS NULL / IS NOT
+-- FALSE, which can never be bypassed this way.
 create or replace function public.manage_admin(target_user uuid, make_admin boolean) returns void language plpgsql security definer set search_path=public as $$
-begin if public.my_role()<>'owner' then raise exception 'Only the owner can manage admins'; end if;
- update public.profiles set role=case when make_admin then 'admin' else 'user' end where id=target_user and role<>'owner'; end; $$;
+declare caller_role text; caller_banned boolean;
+begin
+  select role, is_banned into caller_role, caller_banned from public.profiles where id=auth.uid();
+  if caller_role is null or caller_banned is not false or caller_role <> 'owner' then
+    raise exception 'Only the owner can manage admins';
+  end if;
+  update public.profiles set role=case when make_admin then 'admin' else 'user' end where id=target_user and role<>'owner';
+end; $$;
 create or replace function public.manage_ban(target_user uuid, ban boolean) returns void language plpgsql security definer set search_path=public as $$
-declare actor_role text; target_role text;
-begin actor_role:=public.my_role(); if actor_role not in ('owner','admin') then raise exception 'Not allowed'; end if;
- select role into target_role from public.profiles where id=target_user;
- if target_role='owner' then raise exception 'Cannot ban owner'; end if;
- if target_role='admin' and actor_role<>'owner' then raise exception 'Only owner can manage admins'; end if;
- update public.profiles set is_banned=ban where id=target_user; end; $$;
+declare actor_role text; actor_banned boolean; target_role text;
+begin
+  select role, is_banned into actor_role, actor_banned from public.profiles where id=auth.uid();
+  if actor_role is null or actor_banned is not false or actor_role not in ('owner','admin') then
+    raise exception 'Not allowed';
+  end if;
+  if target_user = auth.uid() then raise exception 'Cannot ban your own account'; end if;
+  select role into target_role from public.profiles where id=target_user;
+  if target_role is null then raise exception 'Target user profile does not exist.'; end if;
+  if target_role='owner' then raise exception 'Cannot ban owner'; end if;
+  if target_role='admin' and actor_role<>'owner' then raise exception 'Only owner can manage admins'; end if;
+  update public.profiles set is_banned=ban where id=target_user;
+end; $$;
+revoke execute on function public.manage_admin(uuid,boolean) from public;
+revoke execute on function public.manage_ban(uuid,boolean) from public;
 grant execute on function public.manage_admin(uuid,boolean) to authenticated;
 grant execute on function public.manage_ban(uuid,boolean) to authenticated;
 alter table public.profiles enable row level security;
