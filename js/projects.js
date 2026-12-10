@@ -2,6 +2,7 @@
 /**
  * Yohai Is a Dev
  * Projects Management
+ * Matches the actual Supabase projects schema.
  */
 
 import { getSupabase } from './supabase-client.js';
@@ -10,14 +11,6 @@ import { showToast } from './notifications.js';
 
 let projects = [];
 let editingProjectId = null;
-
-const PROJECT_CATEGORIES = [
-  'Website',
-  'Game',
-  'App',
-  'Tool',
-  'Other'
-];
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -34,31 +27,26 @@ export function getCachedProjects() {
 }
 
 function renderProject(project) {
-  const title = escapeHTML(project.title);
-  const description = escapeHTML(project.description);
-  const category = escapeHTML(project.category || 'Other');
-  const url = String(project.url || '').trim();
-
-  const safeUrl = /^https?:\/\//i.test(url) ? url : '';
-
   const card = document.createElement('article');
   card.className = 'project-card';
 
   const heading = document.createElement('h3');
-  heading.textContent = title;
+  heading.textContent = project.title || 'Untitled project';
 
-  const descriptionElement = document.createElement('p');
-  descriptionElement.textContent = description;
+  const description = document.createElement('p');
+  description.textContent = project.description || '';
 
-  const categoryElement = document.createElement('span');
-  categoryElement.className = 'badge';
-  categoryElement.textContent = category;
+  const category = document.createElement('span');
+  category.className = 'badge';
+  category.textContent = 'Project';
 
-  card.append(heading, descriptionElement, categoryElement);
+  card.append(heading, description, category);
 
-  if (safeUrl) {
+  const url = String(project.url || '').trim();
+
+  if (/^https?:\/\//i.test(url)) {
     const link = document.createElement('a');
-    link.href = safeUrl;
+    link.href = url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = 'Open Project';
@@ -67,10 +55,7 @@ function renderProject(project) {
 
   const auth = getAuthState();
 
-  if (
-    auth.isStaff ||
-    (auth.user && project.user_id === auth.user.id)
-  ) {
+  if (auth.isStaff) {
     const actions = document.createElement('div');
     actions.className = 'project-actions';
 
@@ -103,20 +88,11 @@ export function renderProjects() {
     document.getElementById('project-search')?.value || ''
   ).trim().toLowerCase();
 
-  const category = (
-    document.getElementById('project-category-filter')?.value || ''
-  );
-
   const filtered = projects.filter((project) => {
-    const matchesSearch =
+    return (
       String(project.title || '').toLowerCase().includes(search) ||
-      String(project.description || '').toLowerCase().includes(search);
-
-    const matchesCategory =
-      !category || category === 'all' ||
-      project.category === category;
-
-    return matchesSearch && matchesCategory;
+      String(project.description || '').toLowerCase().includes(search)
+    );
   });
 
   container.replaceChildren();
@@ -140,7 +116,7 @@ export async function loadProjects() {
   try {
     const { data, error } = await getSupabase()
       .from('projects')
-      .select('*')
+      .select('id, title, description, url, created_by, created_at')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -168,12 +144,19 @@ export async function loadProjects() {
       container.textContent = 'Could not load projects.';
     }
 
-    showToast('Could not load projects.', 'error');
+    showToast(error.message || 'Could not load projects.', 'error');
     return [];
   }
 }
 
 export function openProjectFormModal(project = null) {
+  const auth = getAuthState();
+
+  if (!auth.isStaff) {
+    showToast('Only administrators can manage projects.', 'error');
+    return;
+  }
+
   const modal = document.getElementById('project-modal');
   const form = document.getElementById('project-form');
 
@@ -186,20 +169,17 @@ export function openProjectFormModal(project = null) {
 
   form.reset();
 
-  document.getElementById('project-id').value =
-    project?.id || '';
+  const idInput = document.getElementById('project-id');
+  const titleInput = document.getElementById('project-title');
+  const descriptionInput = document.getElementById('project-description');
+  const urlInput = document.getElementById('project-url');
 
-  document.getElementById('project-title').value =
-    project?.title || '';
-
-  document.getElementById('project-description').value =
-    project?.description || '';
-
-  document.getElementById('project-url').value =
-    project?.url || '';
-
-  document.getElementById('project-category').value =
-    project?.category || 'Other';
+  if (idInput) idInput.value = project?.id || '';
+  if (titleInput) titleInput.value = project?.title || '';
+  if (descriptionInput) {
+    descriptionInput.value = project?.description || '';
+  }
+  if (urlInput) urlInput.value = project?.url || '';
 
   modal.hidden = false;
   modal.classList.add('open');
@@ -221,27 +201,21 @@ async function saveProject(event) {
 
   const auth = getAuthState();
 
-  if (!auth.isLoggedIn) {
-    showToast('Please sign in first.', 'warning');
+  if (!auth.isStaff) {
+    showToast('Only administrators can manage projects.', 'error');
     return;
   }
 
-  const title = document.getElementById('project-title').value.trim();
-  const description = document
-    .getElementById('project-description').value.trim();
+  const titleInput = document.getElementById('project-title');
+  const descriptionInput = document.getElementById('project-description');
+  const urlInput = document.getElementById('project-url');
 
-  const url = document.getElementById('project-url').value.trim();
-
-  const category = document
-    .getElementById('project-category').value;
+  const title = titleInput?.value.trim() || '';
+  const description = descriptionInput?.value.trim() || '';
+  const url = urlInput?.value.trim() || '';
 
   if (title.length < 2 || description.length < 5) {
     showToast('Please enter a title and a longer description.', 'warning');
-    return;
-  }
-
-  if (!PROJECT_CATEGORIES.includes(category)) {
-    showToast('Choose a valid project category.', 'warning');
     return;
   }
 
@@ -250,11 +224,11 @@ async function saveProject(event) {
     return;
   }
 
+  // Only columns that actually exist in the projects table.
   const projectData = {
     title,
     description,
-    url: url || null,
-    category
+    url: url || null
   };
 
   try {
@@ -264,18 +238,14 @@ async function saveProject(event) {
       result = await getSupabase()
         .from('projects')
         .update(projectData)
-        .eq('id', editingProjectId)
-        .select()
-        .single();
+        .eq('id', editingProjectId);
     } else {
       result = await getSupabase()
         .from('projects')
         .insert({
           ...projectData,
-          user_id: auth.user.id
-        })
-        .select()
-        .single();
+          created_by: auth.user.id
+        });
     }
 
     if (result.error) throw result.error;
@@ -296,17 +266,13 @@ async function saveProject(event) {
 export async function handleDeleteProject(projectId) {
   const auth = getAuthState();
 
-  const project = projects.find((item) => item.id === projectId);
-
-  if (!project) return;
-
-  if (
-    !auth.isStaff &&
-    (!auth.user || project.user_id !== auth.user.id)
-  ) {
-    showToast('You cannot delete this project.', 'error');
+  if (!auth.isStaff) {
+    showToast('Only administrators can delete projects.', 'error');
     return;
   }
+
+  const project = projects.find((item) => item.id === projectId);
+  if (!project) return;
 
   const confirmed = window.confirm(
     `Delete "${project.title}"? This cannot be undone.`
@@ -339,9 +305,6 @@ export function initializeProjects() {
 
   document.getElementById('project-search')
     ?.addEventListener('input', renderProjects);
-
-  document.getElementById('project-category-filter')
-    ?.addEventListener('change', renderProjects);
 
   document.getElementById('project-modal')
     ?.addEventListener('click', (event) => {
