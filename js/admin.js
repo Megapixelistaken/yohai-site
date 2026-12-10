@@ -2,6 +2,12 @@
 /**
  * Yohai Is a Dev
  * Admin Dashboard
+ *
+ * Database columns used here match supabase-setup.sql:
+ * - projects: id, title, description, url, created_by, created_at
+ * - community_posts: id, body, author_id, created_at
+ * - site_links: id, title, description, url, created_by, created_at
+ * - profiles: id, username, role, is_banned, created_at
  */
 
 import { getSupabase } from './supabase-client.js';
@@ -11,6 +17,7 @@ import { loadProjects } from './projects.js';
 import { loadCommunityPosts } from './community.js';
 
 let adminInitialized = false;
+let activeRequests = new Set();
 
 function element(id) {
   return document.getElementById(id);
@@ -18,28 +25,61 @@ function element(id) {
 
 function setText(id, value) {
   const target = element(id);
-  if (target) target.textContent = String(value);
+  if (target) target.textContent = String(value ?? '');
 }
 
-function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;'
-  })[char]);
+function showLoading(container, message = 'Loading...') {
+  if (!container) return;
+  container.replaceChildren();
+  const status = document.createElement('p');
+  status.className = 'empty-state';
+  status.textContent = message;
+  container.appendChild(status);
+}
+
+function showEmpty(container, message) {
+  if (!container) return;
+  container.replaceChildren();
+  const empty = document.createElement('p');
+  empty.className = 'empty-state';
+  empty.textContent = message;
+  container.appendChild(empty);
+}
+
+function makeText(tag, value, className = '') {
+  const node = document.createElement(tag);
+  node.textContent = String(value ?? '');
+  if (className) node.className = className;
+  return node;
+}
+
+function makeButton(label, onClick, className = '') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  if (className) button.className = className;
+  button.addEventListener('click', onClick);
+  return button;
 }
 
 function requireStaff() {
   const auth = getAuthState();
 
-  if (!auth.isStaff) {
+  if (!auth?.isStaff) {
     showToast('Admin access required.', 'error');
     return false;
   }
 
   return true;
+}
+
+function setBusy(key, busy) {
+  if (busy) activeRequests.add(key);
+  else activeRequests.delete(key);
+}
+
+function isBusy(key) {
+  return activeRequests.has(key);
 }
 
 export function switchAdminTab(tabName) {
@@ -48,20 +88,20 @@ export function switchAdminTab(tabName) {
   document.querySelectorAll('[data-admin-tab]').forEach((button) => {
     const active = button.dataset.adminTab === tabName;
     button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', String(active));
   });
 
   document.querySelectorAll('.admin-tab-panel').forEach((panel) => {
-    panel.hidden = panel.id !== `admin-tab-${tabName}`;
-    panel.classList.toggle(
-      'active',
-      panel.id === `admin-tab-${tabName}`
-    );
+    const active = panel.id === `admin-tab-${tabName}`;
+    panel.hidden = !active;
+    panel.classList.toggle('active', active);
   });
 
   if (tabName === 'overview') refreshAdminDashboard();
   if (tabName === 'projects') loadAdminProjects();
   if (tabName === 'users') loadAdminUsers();
   if (tabName === 'posts') loadAdminPosts();
+  if (tabName === 'settings') loadGlobalSiteSettings();
 }
 
 export async function refreshAdminDashboard() {
@@ -69,23 +109,21 @@ export async function refreshAdminDashboard() {
 
   try {
     const supabase = getSupabase();
-
     const [users, projects, posts] = await Promise.all([
       supabase.from('profiles').select('id', { count: 'exact', head: true }),
       supabase.from('projects').select('id', { count: 'exact', head: true }),
       supabase.from('community_posts').select('id', { count: 'exact', head: true })
     ]);
 
-    if (users.error) throw users.error;
-    if (projects.error) throw projects.error;
-    if (posts.error) throw posts.error;
+    const firstError = users.error || projects.error || posts.error;
+    if (firstError) throw firstError;
 
     setText('admin-total-users', users.count ?? 0);
     setText('admin-total-projects', projects.count ?? 0);
     setText('admin-total-posts', posts.count ?? 0);
   } catch (error) {
     console.error('Admin dashboard error:', error);
-    showToast('Could not load dashboard statistics.', 'error');
+    showToast(error.message || 'Could not load dashboard statistics.', 'error');
   }
 }
 
@@ -95,50 +133,68 @@ export async function loadAdminProjects() {
   const container = element('admin-projects-list');
   if (!container) return;
 
+  showLoading(container);
+
   try {
     const { data, error } = await getSupabase()
       .from('projects')
-      .select('id, title, category, user_id, created_at')
+      .select('id, title, description, url, created_by, created_at')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
 
+    if (!data?.length) {
+      showEmpty(container, 'No projects have been published yet.');
+      return;
+    }
+
     container.replaceChildren();
 
-    (data || []).forEach((project) => {
+    data.forEach((project) => {
       const row = document.createElement('div');
       row.className = 'admin-list-row';
 
       const details = document.createElement('div');
-      const title = document.createElement('strong');
-      title.textContent = project.title || 'Untitled';
+      details.append(
+        makeText('strong', project.title || 'Untitled project'),
+        makeText('span', project.description || 'No description provided.')
+      );
 
-      const category = document.createElement('span');
-      category.textContent = project.category || 'Other';
+      if (project.url) {
+        const link = document.createElement('a');
+        link.href = project.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Open project';
+        details.appendChild(link);
+      }
 
-      details.append(title, category);
+      const deleteButton = makeButton('Delete', async () => {
+        const confirmed = window.confirm(
+          `Delete "${project.title || 'this project'}"? This cannot be undone.`
+        );
+        if (!confirmed) return;
 
-      const deleteButton = document.createElement('button');
-      deleteButton.type = 'button';
-      deleteButton.textContent = 'Delete';
+        deleteButton.disabled = true;
+        try {
+          const { error: deleteError } = await getSupabase()
+            .from('projects')
+            .delete()
+            .eq('id', project.id);
 
-      deleteButton.addEventListener('click', async () => {
-        if (!window.confirm(`Delete "${project.title}"?`)) return;
+          if (deleteError) throw deleteError;
 
-        const { error: deleteError } = await getSupabase()
-          .from('projects')
-          .delete()
-          .eq('id', project.id);
-
-        if (deleteError) {
-          showToast(deleteError.message, 'error');
-          return;
+          showToast('Project deleted.', 'success');
+          await Promise.all([
+            loadAdminProjects(),
+            loadProjects(),
+            refreshAdminDashboard()
+          ]);
+        } catch (error) {
+          console.error('Project deletion failed:', error);
+          showToast(error.message || 'Could not delete project.', 'error');
+          deleteButton.disabled = false;
         }
-
-        showToast('Project deleted.', 'success');
-        await loadAdminProjects();
-        await loadProjects();
-        await refreshAdminDashboard();
       });
 
       row.append(details, deleteButton);
@@ -146,7 +202,8 @@ export async function loadAdminProjects() {
     });
   } catch (error) {
     console.error('Admin projects error:', error);
-    showToast('Could not load admin projects.', 'error');
+    showEmpty(container, error.message || 'Could not load admin projects.');
+    showToast(error.message || 'Could not load admin projects.', 'error');
   }
 }
 
@@ -156,66 +213,90 @@ export async function loadAdminUsers() {
   const container = element('admin-users-list');
   if (!container) return;
 
+  showLoading(container);
+
   try {
     const { data, error } = await getSupabase()
       .from('profiles')
-      .select('id, username, role')
-      .order('username');
+      .select('id, username, role, is_banned, created_at')
+      .order('username', { ascending: true });
 
     if (error) throw error;
 
+    if (!data?.length) {
+      showEmpty(container, 'No users found.');
+      return;
+    }
+
     container.replaceChildren();
 
-    (data || []).forEach((user) => {
+    data.forEach((user) => {
       const row = document.createElement('div');
       row.className = 'admin-list-row';
 
       const details = document.createElement('div');
-      const username = document.createElement('strong');
-      username.textContent = user.username || 'Unnamed User';
-
-      const role = document.createElement('span');
-      role.textContent = user.role || 'user';
-
-      details.append(username, role);
+      details.append(
+        makeText('strong', user.username || 'Unnamed user'),
+        makeText(
+          'span',
+          `${user.role || 'user'}${user.is_banned ? ' · Banned' : ''}`
+        )
+      );
       row.appendChild(details);
 
-      if (getAuthState().isOwner && user.role !== 'owner') {
-        const roleButton = document.createElement('button');
-        roleButton.type = 'button';
-        roleButton.textContent =
-          user.role === 'admin' ? 'Remove Admin' : 'Make Admin';
+      const auth = getAuthState();
 
-        roleButton.addEventListener('click', async () => {
-          await callManageAdmin(
-            user.id,
-            user.role !== 'admin'
-          );
-
-          await loadAdminUsers();
-        });
-
+      if (auth.isOwner && user.role !== 'owner') {
+        const roleButton = makeButton(
+          user.role === 'admin' ? 'Remove admin' : 'Make admin',
+          async () => {
+            const changed = await callManageAdmin(
+              user.id,
+              user.role !== 'admin'
+            );
+            if (changed) await loadAdminUsers();
+          }
+        );
         row.appendChild(roleButton);
+
+        const banButton = makeButton(
+          user.is_banned ? 'Unban user' : 'Ban user',
+          async () => {
+            const action = user.is_banned ? 'unban' : 'ban';
+            const confirmed = window.confirm(
+              `${action === 'ban' ? 'Ban' : 'Unban'} ${user.username || 'this user'}?`
+            );
+            if (!confirmed) return;
+
+            const changed = await callManageBan(user.id, !user.is_banned);
+            if (changed) await loadAdminUsers();
+          }
+        );
+        row.appendChild(banButton);
       }
 
       container.appendChild(row);
     });
   } catch (error) {
     console.error('Admin users error:', error);
-    showToast('Could not load users.', 'error');
+    showEmpty(container, error.message || 'Could not load users.');
+    showToast(error.message || 'Could not load users.', 'error');
   }
 }
 
 export async function callManageAdmin(targetUserId, makeAdmin) {
-  if (!getAuthState().isOwner) {
+  if (!getAuthState()?.isOwner) {
     showToast('Only the owner can manage administrators.', 'error');
     return false;
   }
 
+  if (isBusy(`role:${targetUserId}`)) return false;
+  setBusy(`role:${targetUserId}`, true);
+
   try {
     const { error } = await getSupabase().rpc('manage_admin', {
       target_user: targetUserId,
-      make_admin: makeAdmin
+      make_admin: Boolean(makeAdmin)
     });
 
     if (error) throw error;
@@ -224,39 +305,41 @@ export async function callManageAdmin(targetUserId, makeAdmin) {
       makeAdmin ? 'Administrator added.' : 'Administrator removed.',
       'success'
     );
-
     return true;
   } catch (error) {
     console.error('Admin role update failed:', error);
     showToast(error.message || 'Could not update user role.', 'error');
     return false;
+  } finally {
+    setBusy(`role:${targetUserId}`, false);
   }
 }
 
 export async function callManageBan(targetUserId, ban) {
-  if (!getAuthState().isOwner) {
-    showToast('Only the owner can manage bans.', 'error');
+  if (!getAuthState()?.isOwner) {
+    showToast('Only the owner can manage user bans.', 'error');
     return false;
   }
+
+  if (isBusy(`ban:${targetUserId}`)) return false;
+  setBusy(`ban:${targetUserId}`, true);
 
   try {
     const { error } = await getSupabase().rpc('manage_ban', {
       target_user: targetUserId,
-      ban
+      ban: Boolean(ban)
     });
 
     if (error) throw error;
 
-    showToast(
-      ban ? 'User banned.' : 'User unbanned.',
-      'success'
-    );
-
+    showToast(ban ? 'User banned.' : 'User unbanned.', 'success');
     return true;
   } catch (error) {
     console.error('User ban update failed:', error);
     showToast(error.message || 'Could not update user status.', 'error');
     return false;
+  } finally {
+    setBusy(`ban:${targetUserId}`, false);
   }
 }
 
@@ -266,52 +349,70 @@ export async function loadAdminPosts() {
   const container = element('admin-posts-list');
   if (!container) return;
 
+  showLoading(container);
+
   try {
     const { data, error } = await getSupabase()
       .from('community_posts')
-      .select('id, content, user_id, created_at')
+      .select('id, body, author_id, created_at')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
 
+    if (!data?.length) {
+      showEmpty(container, 'No community posts yet.');
+      return;
+    }
+
     container.replaceChildren();
 
-    (data || []).forEach((post) => {
+    data.forEach((post) => {
       const row = document.createElement('div');
       row.className = 'admin-list-row';
 
-      const content = document.createElement('p');
-      content.textContent = post.content || '';
+      const details = document.createElement('div');
+      details.append(
+        makeText('p', post.body || ''),
+        makeText(
+          'small',
+          post.created_at
+            ? new Date(post.created_at).toLocaleString()
+            : ''
+        )
+      );
 
-      const deleteButton = document.createElement('button');
-      deleteButton.type = 'button';
-      deleteButton.textContent = 'Delete';
+      const deleteButton = makeButton('Delete', async () => {
+        if (!window.confirm('Delete this community post?')) return;
 
-      deleteButton.addEventListener('click', async () => {
-        if (!window.confirm('Delete this post?')) return;
+        deleteButton.disabled = true;
+        try {
+          const { error: deleteError } = await getSupabase()
+            .from('community_posts')
+            .delete()
+            .eq('id', post.id);
 
-        const { error: deleteError } = await getSupabase()
-          .from('community_posts')
-          .delete()
-          .eq('id', post.id);
+          if (deleteError) throw deleteError;
 
-        if (deleteError) {
-          showToast(deleteError.message, 'error');
-          return;
+          showToast('Post deleted.', 'success');
+          await Promise.all([
+            loadAdminPosts(),
+            loadCommunityPosts(),
+            refreshAdminDashboard()
+          ]);
+        } catch (error) {
+          console.error('Post deletion failed:', error);
+          showToast(error.message || 'Could not delete post.', 'error');
+          deleteButton.disabled = false;
         }
-
-        showToast('Post deleted.', 'success');
-        await loadAdminPosts();
-        await loadCommunityPosts();
-        await refreshAdminDashboard();
       });
 
-      row.append(content, deleteButton);
+      row.append(details, deleteButton);
       container.appendChild(row);
     });
   } catch (error) {
     console.error('Admin posts error:', error);
-    showToast('Could not load admin posts.', 'error');
+    showEmpty(container, error.message || 'Could not load admin posts.');
+    showToast(error.message || 'Could not load admin posts.', 'error');
   }
 }
 
@@ -321,44 +422,40 @@ export async function loadGlobalSiteSettings() {
   try {
     const { data, error } = await getSupabase()
       .from('site_links')
-      .select('*')
+      .select('id, title, description')
       .limit(1)
       .maybeSingle();
 
     if (error) throw error;
 
-    if (data) {
-      if (element('site-title-input')) {
-        element('site-title-input').value = data.site_title || '';
-      }
+    // Keep the existing form IDs, but map them to the real DB column names.
+    const titleInput = element('site-title-input');
+    const descriptionInput = element('site-description-input');
 
-      if (element('site-description-input')) {
-        element('site-description-input').value =
-          data.site_description || '';
-      }
-    }
+    if (titleInput) titleInput.value = data?.title || '';
+    if (descriptionInput) descriptionInput.value = data?.description || '';
   } catch (error) {
     console.error('Site settings loading failed:', error);
-    showToast('Could not load site settings.', 'error');
+    showToast(error.message || 'Could not load site settings.', 'error');
   }
 }
 
 async function saveGlobalSiteSettings(event) {
   event.preventDefault();
-
   if (!requireStaff()) return;
 
-  const siteTitle = element('site-title-input')?.value.trim() || '';
-  const siteDescription =
+  const title = element('site-title-input')?.value.trim() || '';
+  const description =
     element('site-description-input')?.value.trim() || '';
 
-  if (!siteTitle) {
+  if (!title) {
     showToast('Site title cannot be empty.', 'warning');
     return;
   }
 
   try {
-    const { data: existing, error: readError } = await getSupabase()
+    const supabase = getSupabase();
+    const { data: existing, error: readError } = await supabase
       .from('site_links')
       .select('id')
       .limit(1)
@@ -366,19 +463,10 @@ async function saveGlobalSiteSettings(event) {
 
     if (readError) throw readError;
 
-    const settings = {
-      site_title: siteTitle,
-      site_description: siteDescription
-    };
-
+    const values = { title, description };
     const result = existing
-      ? await getSupabase()
-          .from('site_links')
-          .update(settings)
-          .eq('id', existing.id)
-      : await getSupabase()
-          .from('site_links')
-          .insert(settings);
+      ? await supabase.from('site_links').update(values).eq('id', existing.id)
+      : await supabase.from('site_links').insert(values);
 
     if (result.error) throw result.error;
 
@@ -402,7 +490,7 @@ export function initializeAdmin() {
   element('site-settings-form')
     ?.addEventListener('submit', saveGlobalSiteSettings);
 
-  if (getAuthState().isStaff) {
+  if (getAuthState()?.isStaff) {
     refreshAdminDashboard();
   }
 }
