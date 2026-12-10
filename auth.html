@@ -14,41 +14,69 @@
   <link rel="stylesheet" href="./css/components.css">
   <link rel="stylesheet" href="./css/animations.css">
   <link rel="stylesheet" href="./css/responsive.css">
+  <link rel="stylesheet" href="./css/auth-page.css">
 </head>
 <body class="auth-page-body">
-  <div class="bg-grid-overlay" aria-hidden="true"></div>
-  <div class="bg-glow-orb orb-1" aria-hidden="true"></div>
-  <div class="bg-glow-orb orb-2" aria-hidden="true"></div>
-  <main class="auth-page-shell">
+  <div class="auth-bg-grid" aria-hidden="true"></div>
+  <div class="auth-glow auth-glow-one" aria-hidden="true"></div>
+  <div class="auth-glow auth-glow-two" aria-hidden="true"></div>
+
+  <main class="auth-layout">
     <a class="auth-back-link" href="./index.html">← Back to Yohai Is a Dev</a>
-    <section class="auth-page-card glass-panel">
-      <div class="auth-brand-mark"><img src="./assets/logo.svg" alt="" class="brand-logo"><span>YOHAI <b>IS A DEV</b></span></div>
-      <div class="auth-page-kicker"><span class="pulse-dot cyan"></span><span class="mono-xs">SECURE ACCOUNT PORTAL</span></div>
+
+    <section class="auth-card" aria-labelledby="auth-page-title">
+      <a class="auth-brand" href="./index.html" aria-label="Yohai Is a Dev home">
+        <span class="auth-brand-logo">Y.</span>
+        <span>YOHAI <strong>IS A DEV</strong></span>
+      </a>
+
+      <div class="auth-kicker"><span class="auth-status-dot"></span> SECURE ACCOUNT PORTAL</div>
       <h1 id="auth-page-title">Welcome back</h1>
-      <p id="auth-page-subtitle" class="auth-page-subtitle">Sign in to continue to your developer space.</p>
-      <form id="auth-page-form" class="form-stack" novalidate>
-        <div class="form-group" id="auth-page-username-wrap" hidden>
-          <label class="form-label" for="auth-page-username">Username</label>
-          <input class="form-input" id="auth-page-username" name="username" type="text" minlength="3" maxlength="30" autocomplete="username" placeholder="Your username">
+      <p id="auth-page-subtitle" class="auth-subtitle">Sign in to continue to your developer space.</p>
+
+      <form id="auth-page-form" class="auth-form" novalidate>
+        <div class="auth-field" id="auth-page-username-wrap" hidden>
+          <label for="auth-page-username">Username</label>
+          <input id="auth-page-username" name="username" type="text" minlength="3" maxlength="30" autocomplete="username" placeholder="Your username">
         </div>
-        <div class="form-group">
-          <label class="form-label" for="auth-page-email">Email address</label>
-          <input class="form-input" id="auth-page-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+
+        <div class="auth-field">
+          <label for="auth-page-email">Email address</label>
+          <input id="auth-page-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
         </div>
-        <div class="form-group">
-          <label class="form-label" for="auth-page-password">Password</label>
-          <input class="form-input" id="auth-page-password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters">
+
+        <div class="auth-field">
+          <label for="auth-page-password">Password</label>
+          <div class="auth-password-wrap">
+            <input id="auth-page-password" name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Enter your password">
+            <button class="auth-eye-btn" id="auth-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+              <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
         </div>
-        <p id="auth-page-error" class="form-error" role="alert" hidden></p>
-        <p id="auth-page-message" class="auth-page-message" role="status" hidden></p>
-        <button id="auth-page-submit" class="btn btn-primary btn-block auth-submit" type="submit">Sign In</button>
+
+        <p id="auth-page-error" class="auth-error" role="alert" hidden></p>
+        <p id="auth-page-message" class="auth-message" role="status" hidden></p>
+        <button id="auth-page-submit" class="auth-submit" type="submit">Sign In</button>
       </form>
-      <div class="auth-page-divider"><span>OR</span></div>
-      <button id="auth-page-switch" class="btn btn-secondary btn-block" type="button">Create a new account</button>
-      <p class="auth-page-footnote">Your account is securely managed by Supabase.</p>
+
+      <div class="auth-divider"><span>OR</span></div>
+      <button id="auth-page-switch" class="auth-switch" type="button">Create a new account</button>
+
+      <a class="auth-guest-link" href="./index.html">
+        <span>Continue as guest</span>
+        <span aria-hidden="true">→</span>
+      </a>
+
+      <p class="auth-footnote">You can explore the site without an account. An account is only needed for member features.</p>
     </section>
-    <p class="auth-page-copyright">© <span id="auth-year"></span> Yohai Is a Dev</p>
+
+    <p class="auth-copyright">© <span id="auth-year"></span> Yohai Is a Dev</p>
   </main>
+
   <script type="module" src="./js/auth-page.js"></script>
 </body>
 </html>
