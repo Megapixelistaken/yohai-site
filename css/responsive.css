@@ -626,3 +626,9 @@ table {
     padding-bottom: 10px;
   }
 }
+
+
+/* Portfolio home layout overrides */
+@media (max-width: 760px) {
+  .cards-grid.portfolio-featured-grid { grid-template-columns: 1fr; }
+}
