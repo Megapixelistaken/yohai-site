@@ -118,6 +118,11 @@
           <span class="nav-icon">ℹ</span>
           <span>About</span>
         </button>
+
+        <button class="nav-item" data-nav="contact">
+          <span class="nav-icon">✉</span>
+          <span>Contact</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -405,6 +410,7 @@ $ status
             <button class="admin-tab-btn" data-admin-tab="users">Users</button>
             <button class="admin-tab-btn" data-admin-tab="posts">Posts</button>
             <button class="admin-tab-btn" data-admin-tab="suggestions">Suggestions</button>
+            <button class="admin-tab-btn" data-admin-tab="messages">Messages</button>
             <button class="admin-tab-btn" data-admin-tab="settings">Settings</button>
           </div>
 
@@ -445,6 +451,17 @@ $ status
             <div id="admin-tab-suggestions" class="admin-tab-panel" hidden>
               <h2>Project Suggestions</h2>
               <div id="admin-suggestions-list"></div>
+            </div>
+
+            <div id="admin-tab-messages" class="admin-tab-panel" hidden>
+              <div class="section-header">
+                <div>
+                  <h2>Contact Messages</h2>
+                  <p class="section-desc">Messages submitted through the public contact form.</p>
+                </div>
+                <button id="refresh-contact-messages-btn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+              </div>
+              <div id="admin-contact-messages-list"></div>
             </div>
 
             <div id="admin-tab-settings" class="admin-tab-panel" hidden>
@@ -492,6 +509,34 @@ $ status
                 <input id="setting-compact-cards" type="checkbox">
               </label>
             </div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="page-contact" class="page-view" hidden>
+          <div class="page-header-bar">
+            <div>
+              <h1 class="page-title">Get in touch</h1>
+              <p class="page-subtitle">Send a message directly to the site owner.</p>
+            </div>
+          </div>
+          <div class="glass-panel composer-card contact-card">
+            <form id="contact-form" class="form-stack">
+              <div class="form-group">
+                <label for="contact-name" class="form-label">Your name</label>
+                <input id="contact-name" class="form-input" type="text" maxlength="80" autocomplete="name" required>
+              </div>
+              <div class="form-group">
+                <label for="contact-email" class="form-label">Email address</label>
+                <input id="contact-email" class="form-input" type="email" maxlength="254" autocomplete="email" required>
+              </div>
+              <div class="form-group">
+                <label for="contact-message" class="form-label">Message</label>
+                <textarea id="contact-message" class="form-textarea" rows="6" maxlength="3000" required></textarea>
+              </div>
+              <button id="contact-submit-btn" type="submit" class="btn btn-primary">Send message</button>
+              <p class="mono-xs" id="contact-form-note">Your message will be visible only to site administrators.</p>
+            </form>
           </div>
         </section>
 
