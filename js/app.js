@@ -10,6 +10,7 @@ import { initializeProjects, loadProjects } from './projects.js';
 import { initializeCommunity, loadCommunityPosts } from './community.js';
 import { initializeGames } from './games.js';
 import { initializeAdmin } from './admin.js';
+import { initializeContactForm } from './contact.js';
 import { showToast } from './notifications.js';
 import { checkSupabaseConnection } from './supabase-client.js';
 
@@ -108,6 +109,7 @@ async function initializeApp() {
     initializeCommunity();
     initializeGames();
     initializeAdmin();
+    initializeContactForm();
     initializeAuthInterface();
     initializeProfile();
     initializeSearchAndShortcuts();
