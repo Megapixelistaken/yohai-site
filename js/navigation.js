@@ -114,7 +114,50 @@ export function getCurrentPage() {
   return currentPage;
 }
 
+function initializeNavPill() {
+  const nav = document.querySelector('.sidebar-nav');
+  if (!nav) return;
+
+  const pill = document.createElement('span');
+  pill.className = 'nav-pill';
+  pill.setAttribute('aria-hidden', 'true');
+  nav.prepend(pill);
+
+  const place = (instant = false) => {
+    const active = nav.querySelector('.nav-item.active');
+    if (!active || active.offsetParent === null) {
+      pill.style.opacity = '0';
+      return;
+    }
+    if (instant) pill.style.transition = 'none';
+    const box = active.getBoundingClientRect();
+    const origin = nav.getBoundingClientRect();
+    pill.style.transform = `translate(${box.left - origin.left + nav.scrollLeft - nav.clientLeft}px, ${box.top - origin.top + nav.scrollTop - nav.clientTop}px)`;
+    pill.style.width = `${box.width}px`;
+    pill.style.height = `${box.height}px`;
+    pill.style.opacity = '1';
+    nav.classList.add('has-pill');
+    if (instant) {
+      void pill.offsetWidth;
+      pill.style.transition = '';
+    }
+  };
+
+  window.addEventListener('navigation:changed', () => place());
+  window.addEventListener('resize', () => place(true));
+  if ('ResizeObserver' in window) {
+    // items resize when Me/Admin appear or labels swap; follow them, animated
+    const watcher = new ResizeObserver(() => place());
+    watcher.observe(nav);
+    nav.querySelectorAll('.nav-item').forEach((item) => watcher.observe(item));
+  }
+  new MutationObserver(() => place()).observe(nav, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+  document.fonts?.ready.then(() => place(true));
+  place(true);
+}
+
 export function initializeNavigation() {
+  initializeNavPill();
   document.querySelectorAll('[data-nav]').forEach((button) => {
     button.addEventListener('click', () => {
       navigateTo(button.dataset.nav);

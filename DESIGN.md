@@ -267,7 +267,7 @@ One family, all pills, 2px border, Bricolage 800. Base `.btn` is a white outline
 The deck bar is a sticky lacquer pill (8px 10px 8px 18px) with the brand cassette mark, centred nav items, and action buttons at the end. Each item is a pill, 42px, 15px/700, an inline 19px outline SVG icon (2px stroke, round caps) and a label. Hover is a white 12% wash; active is yellow with ink text; press scales 0.95. Under 900px labels hide; under 760px the nav is a fixed bottom lacquer pill bar with 22px icons and a cobalt shadow.
 
 ### Cards
-**Project card**: lacquer, 22px radius, a 14px strip in its shell colour (`--shell`) across the top, 26px title, yellow pill link; hover lifts 6px and tilts. **Game card**: borderless lacquer button, 24px radius, a 170px shell-coloured art block holding a flat SVG, a 28px title, 16px text, and a marker "best" chip. **Stat and setting cards**: lacquer, 20px, yellow Bricolage value over a grey-blue label.
+**Project card**: lacquer, 22px radius, a 14px strip in its shell colour (`--shell`) across the top, 26px title, yellow pill link; hover holds the card still and grows the strip to full height. **Game card**: borderless lacquer button, 24px radius, a 170px shell-coloured art block holding a flat SVG, a 28px title, 16px text, and a marker "best" chip. **Stat and setting cards**: lacquer, 20px, yellow Bricolage value over a grey-blue label.
 
 ### Inputs
 Lacquer-raised (#171827) fields, 46px, 14px radius, 2px white 25% border (50% on hover), 16px text, #9fa4e8 placeholder. Focus turns the border yellow and the fill lacquer. Checkboxes and radios are 20px with a yellow accent.
@@ -279,7 +279,7 @@ A top bar with the sheared title and back button, a marker HUD (score 24px, best
 Modal card: lacquer, 26px, cobalt shadow. Toast: lacquer, 16px radius, 700 weight. Badge: yellow pill with marker 14px.
 
 ### Motion
-Every motion uses `cubic-bezier(0.16, 1, 0.3, 1)` unless noted. `.page-view` enters with `world-in` (0.35s, 14px rise). Home tape ejects up 34px in 140ms on an ease-in, inserts from 46px below in 260ms; reels turn 5s linear. Memory cards flip with rotateY 0.4s after a deal-in; matches pop. The **sound toggle** is a small ghost button ("Sound on" / "Sound off", `aria-pressed`) stored in localStorage `yd-sound`; game audio is Web Audio and on by default. Under `prefers-reduced-motion`, `world.css` sets all animation and transition durations to 0.01ms, `home.css` stops reels and swaps tapes instantly, and `games.js` skips particles and screen shake.
+Every motion uses `cubic-bezier(0.16, 1, 0.3, 1)` unless noted. `.page-view` enters with `world-in` (0.35s, 14px rise). Home tape ejects up 38px with a 7-degree tilt in 120ms on an ease-in, then drops in from 46px above over 340ms, clunks 7px past home and settles; reels spin up over 800ms, then turn 5s linear. The active nav pill glides between items (0.38s). Cards and tapes never move under the pointer: the hovered element holds still and a child (strip, art, spine) carries the motion. The score pops 1.22x when it changes. Memory cards flip with rotateY 0.4s after a deal-in; matches pop. The **sound toggle** is a small ghost button ("Sound on" / "Sound off", `aria-pressed`) stored in localStorage `yd-sound`; game audio is Web Audio and on by default. Under `prefers-reduced-motion`, `world.css` sets all animation and transition durations to 0.01ms, `home.css` stops reels and swaps tapes instantly, and `games.js` skips particles and screen shake.
 
 ## Do's and Don'ts
 

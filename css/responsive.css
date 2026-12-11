@@ -37,10 +37,6 @@ table {
 
 /* Tablet */
 @media (max-width: 1000px) {
-  .sidebar {
-    flex-basis: 215px;
-    width: 215px;
-  }
 
   .main-wrapper {
     padding-left: 13px;
@@ -68,31 +64,7 @@ table {
     width: 100%;
   }
 
-  .sidebar {
-    position: fixed;
-    inset: 10px auto 10px 10px;
-    z-index: 1001;
-    display: flex;
-    flex-direction: column;
-    width: min(290px, calc(100vw - 55px));
-    height: auto;
-    min-height: 0;
-    max-height: calc(100dvh - 20px);
-    margin: 0;
-    padding: 20px 15px;
-    overflow-y: auto;
-    border: 1px solid rgba(72, 228, 242, .18);
-    border-radius: 20px;
-    background: #0d1526;
-    box-shadow: 20px 0 60px rgba(0, 0, 0, .4);
-    transform: translateX(calc(-100% - 25px));
-    transition: transform .25s ease;
-  }
 
-  .sidebar.open,
-  .sidebar.is-open {
-    transform: translateX(0);
-  }
 
   .sidebar-nav {
     display: flex;
@@ -109,31 +81,10 @@ table {
     font-size: 14px;
   }
 
-  .nav-section-label {
-    margin-top: 20px;
-  }
 
-  .sidebar-footer {
-    margin-top: auto;
-    padding-top: 20px;
-  }
 
-  .sidebar-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: none;
-    background: rgba(0, 0, 0, .68);
-    backdrop-filter: blur(4px);
-  }
 
-  .sidebar-backdrop.visible {
-    display: block;
-  }
 
-  .sidebar-backdrop[hidden] {
-    display: none;
-  }
 
   .main-wrapper {
     width: 100%;

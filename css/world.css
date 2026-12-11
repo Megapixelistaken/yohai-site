@@ -445,13 +445,16 @@ input:focus, textarea:focus, select:focus {
 .project-card::before {
   content: '';
   display: block;
-  height: 14px;
-  margin: -22px -22px 6px;
+  height: 20px;
+  margin: -22px -22px 0;
   border-radius: 22px 22px 0 0;
   background: var(--shell, var(--yellow));
+  clip-path: inset(0 0 6px 0);
+  transition: clip-path 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.project-card:hover { transform: translateY(-6px) rotate(-0.6deg); }
+/* the card holds still; the shell-coloured strip grows to meet the visitor */
+.project-card:hover::before { clip-path: inset(0 0 0 0); }
 
 .project-card h3 {
   margin: 0;
@@ -474,10 +477,10 @@ input:focus, textarea:focus, select:focus {
   font-family: var(--display-font);
   font-weight: 800;
   text-decoration: none;
-  transition: background 0.18s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background 0.18s;
 }
 
-.project-card a:hover { background: var(--yellow-hi); transform: translateY(-2px); }
+.project-card a:hover { background: var(--yellow-hi); }
 
 .project-actions { display: flex; gap: 8px; }
 
@@ -750,3 +753,44 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--yellow); width
 .toast-icon, .toast-close { display: inline-grid; place-items: center; }
 .toast-icon svg, .toast-close svg { width: 18px; height: 18px; }
 .banned-icon svg { width: 56px; height: 56px; color: #ff6b6b; }
+
+/* ---------- motion ---------- */
+
+@media (min-width: 761px) { .sidebar-nav { position: relative; } }
+.nav-item { position: relative; z-index: 1; }
+
+.nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--yellow);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), width 0.38s cubic-bezier(0.16, 1, 0.3, 1), height 0.2s, opacity 0.2s;
+}
+
+.sidebar-nav.has-pill .nav-item.active,
+.sidebar-nav.has-pill .nav-item.active:hover { background: transparent; }
+
+.is-entering { animation: world-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+.gm-score.is-pop { animation: score-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@keyframes score-pop {
+  from { transform: scale(1.22); color: var(--yellow); }
+  to { transform: scale(1); }
+}
+
+.gm-score { display: inline-block; transform-origin: left center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill { transition: none; }
+  .gm-score.is-pop { animation: none; }
+}
+
+/* signed-in members have two more nav items; drop the wordmark before anything overlaps */
+@media (max-width: 1100px) {
+  .deck-bar:has(#sidebar-profile-btn:not([hidden])) .brand-name { display: none; }
+}

@@ -109,22 +109,29 @@
 }
 
 .tape .reel {
-  animation: reel-spin 5s linear infinite;
+  animation: reel-spinup 800ms cubic-bezier(0.1, 0.7, 0.2, 1) both, reel-spin 5s linear 800ms infinite;
 }
 
 .tape.is-ejecting {
-  transform: translateY(-34px) rotate(-3deg);
+  transform: translateY(-38px) rotate(-7deg);
   opacity: 0;
-  transition: transform 140ms cubic-bezier(0.5, 0, 0.9, 0.6), opacity 140ms linear;
+  transition: transform 120ms cubic-bezier(0.5, 0, 0.9, 0.6), opacity 120ms linear;
 }
 
+/* the tape drops into the deck, clunks past home and settles */
 .tape.is-inserting {
-  animation: tape-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: tape-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes tape-in {
-  from { transform: translateY(46px) rotate(-3deg); opacity: 0; }
-  to { transform: translateY(0) rotate(-3deg); opacity: 1; }
+  0% { transform: translateY(-46px) rotate(-8deg); opacity: 0; }
+  55% { transform: translateY(7px) rotate(-2.2deg); opacity: 1; }
+  100% { transform: translateY(0) rotate(-3deg); opacity: 1; }
+}
+
+@keyframes reel-spinup {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(720deg); }
 }
 
 @keyframes reel-spin {
@@ -277,7 +284,9 @@
   transform: rotate(180deg);
 }
 
-.spine:hover {
+/* the list item holds still under the pointer; the tape slides up inside it */
+.shelf li:hover .spine:not(.is-current),
+.spine:focus-visible:not(.is-current) {
   transform: translateY(-12px);
 }
 

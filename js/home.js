@@ -258,8 +258,8 @@ function insert(swap) {
     window.setTimeout(() => {
       tape.classList.remove('is-inserting');
       state.busy = false;
-    }, 260);
-  }, 140);
+    }, 340);
+  }, 120);
 }
 
 function flipTo(index, { push = true } = {}) {

@@ -47,7 +47,7 @@ function beep(freq = 440, dur = 0.08, type = 'square', vol = 0.05, slide = 0) {
   try {
     sfx.ctx = sfx.ctx || new (window.AudioContext || window.webkitAudioContext)();
     const ctx = sfx.ctx;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
@@ -184,7 +184,12 @@ function buildStage(container, { id, w, h, lowerBetter = false, unit = '', canva
 
   const stage = {
     root, frame, canvas: cv, ctx, w, h,
-    setScore(v) { scoreBox.textContent = `Score ${v}${unit}`; },
+    setScore(v) {
+      const text = `Score ${v}${unit}`;
+      if (scoreBox.textContent === text) return;
+      scoreBox.textContent = text;
+      if (v) { scoreBox.classList.remove('is-pop'); void scoreBox.offsetWidth; scoreBox.classList.add('is-pop'); }
+    },
     setText(t) { scoreBox.textContent = t; },
     best: readBest(),
     submit(score) {
@@ -928,8 +933,8 @@ function startTicTacToe(container) {
   st.frame.insertBefore(modes, st.frame.firstChild);
   modes.after(status); status.after(board); board.after(tally);
 
-  let mode = 'hard'; let b; let turn; let done; let score = { X: 0, O: 0, draw: 0 }; let starter = 'X'; let timeout = null; let wins = 0;
-  st.setText('Wins 0');
+  let mode = 'hard'; let b; let turn; let done; let score = { X: 0, O: 0, draw: 0 }; let starter = 'X'; let timeout = null; let points = 0;
+  st.setText('Points 0');
 
   const MODE_LIST = [['easy', 'vs AI: Easy'], ['hard', 'vs AI: Hard'], ['friend', 'vs Friend']];
   MODE_LIST.forEach(([id, label]) => {
@@ -959,7 +964,9 @@ function startTicTacToe(container) {
     modes.querySelectorAll('.ttt-mode').forEach((m) => m.setAttribute('aria-pressed', m.dataset.mode === mode ? 'true' : 'false'));
     tally.textContent = `X ${score.X}   Draws ${score.draw}   O ${score.O}`;
     if (focusAt >= 0) {
-      const target = board.children[focusAt]?.disabled ? [...board.children].find((c) => !c.disabled) : board.children[focusAt];
+      const cells = [...board.children];
+      const target = !cells[focusAt]?.disabled ? cells[focusAt]
+        : (cells.slice(focusAt).find((c) => !c.disabled) || cells.find((c) => !c.disabled));
       target?.focus({ preventScroll: true });
     }
   }
@@ -993,11 +1000,14 @@ function startTicTacToe(container) {
       render(w.line);
       score[w.who] += 1;
       tally.textContent = `X ${score.X}   Draws ${score.draw}   O ${score.O}`;
-      if (w.who === 'draw') status.textContent = 'A draw.';
+      if (w.who === 'draw') {
+        status.textContent = 'A draw.';
+        if (mode !== 'friend') { points += 1; st.setText(`Points ${points}`); st.submit(points); }
+      }
       else {
         const you = mode === 'friend' || w.who === 'X';
         status.textContent = mode === 'friend' ? `${w.who} wins!` : (you ? 'You win!' : 'AI wins.');
-        if (mode !== 'friend' && w.who === 'X') { wins += 1; st.setText(`Wins ${wins}`); st.submit(wins); }
+        if (mode !== 'friend' && w.who === 'X') { points += mode === 'easy' ? 2 : 3; st.setText(`Points ${points}`); st.submit(points); }
         beep(you ? 760 : 200, 0.4, 'triangle', 0.06, you ? 400 : -100);
       }
       const again = node('button', 'btn btn-primary btn-sm ttt-again', 'Next round');
@@ -1047,7 +1057,7 @@ const GAMES = [
 function bestLabel(g) {
   const v = store(`yd-best-${g.id}`);
   if (v === null) return 'No score yet';
-  return g.id === 'reaction' ? `Best ${v} ms` : g.id === 'tictactoe' ? `Best ${v} wins` : `Best ${v}`;
+  return g.id === 'reaction' ? `Best ${v} ms` : g.id === 'tictactoe' ? `Best ${v} pts` : `Best ${v}`;
 }
 
 function renderHub() {
@@ -1069,6 +1079,14 @@ function renderHub() {
   });
 }
 
+function enter(el) {
+  if (!el) return;
+  el.classList.remove('is-entering');
+  void el.offsetWidth;
+  el.classList.add('is-entering');
+  el.addEventListener('animationend', () => el.classList.remove('is-entering'), { once: true });
+}
+
 function startGame(id) {
   stopCurrentGame(false);
   const g = GAMES.find((x) => x.id === id);
@@ -1076,6 +1094,7 @@ function startGame(id) {
   currentId = id;
   $('games-hub').hidden = true;
   $('game-player').hidden = false;
+  enter($('game-player'));
   $('game-player-title').textContent = g.title;
   const container = $('game-container');
   container.replaceChildren();
@@ -1092,6 +1111,7 @@ function stopCurrentGame(showHub = true) {
   if (showHub) {
     $('game-player').hidden = true;
     $('games-hub').hidden = false;
+    enter($('games-hub'));
     renderHub();
   }
 }

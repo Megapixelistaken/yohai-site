@@ -404,12 +404,12 @@
       },
       {
         "name": "tape-eject",
-        "value": "140ms cubic-bezier(0.5, 0, 0.9, 0.6): translateY(-34px), opacity 0",
+        "value": "120ms cubic-bezier(0.5, 0, 0.9, 0.6): translateY(-38px) rotate(-7deg), opacity 0",
         "purpose": "Outgoing tape on Home before a swap."
       },
       {
         "name": "tape-insert",
-        "value": "260ms cubic-bezier(0.16, 1, 0.3, 1): translateY(46px) to 0, opacity 0 to 1",
+        "value": "340ms cubic-bezier(0.16, 1, 0.3, 1): from translateY(-46px) rotate(-8deg), 55% past home by 7px, settles; reels spin up 800ms",
         "purpose": "Incoming tape; rotation stays -3deg."
       },
       {
@@ -518,7 +518,7 @@
       "name": "Project Card",
       "kind": "card",
       "refersTo": "project-card",
-      "description": "Lacquer card with a shell-colour top strip; lifts and tilts on hover.",
+      "description": "Lacquer card with a shell-colour top strip; holds still on hover while the top strip grows.",
       "html": "<article class=\"ds-card\"><h3>Project name</h3><p>One line about it.</p><a>Open</a></article>",
       "css": ".ds-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:22px;background:#0c0d16;color:#fff;overflow:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1)}.ds-card::before{content:'';display:block;height:14px;margin:-22px -22px 6px;background:#ff5a1f}.ds-card:hover{transform:translateY(-6px) rotate(-.6deg)}.ds-card h3{margin:0;font:800 26px/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}.ds-card p{margin:0;color:#e4e6ff}.ds-card a{align-self:flex-start;padding:9px 20px;border-radius:999px;background:#ffd400;color:#14141c;font:800 16px 'Bricolage Grotesque',sans-serif}.ds-card a:hover{background:#ffe34d}"
     },
