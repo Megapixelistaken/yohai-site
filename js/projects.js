@@ -80,6 +80,41 @@ function renderProject(project) {
   return card;
 }
 
+function renderFeaturedProjects() {
+  const container = document.getElementById('home-featured-projects');
+  if (!container) return;
+
+  container.replaceChildren();
+  const featured = projects.slice(0, 3);
+
+  if (!featured.length) {
+    const empty = document.createElement('div');
+    empty.className = 'portfolio-empty-state';
+    const title = document.createElement('strong');
+    title.textContent = 'The workshop is getting ready.';
+    const description = document.createElement('p');
+    description.textContent = 'New projects will appear here when they are added.';
+    empty.append(title, description);
+    container.appendChild(empty);
+    return;
+  }
+
+  featured.forEach((project, index) => {
+    const card = renderProject(project);
+    card.classList.add('portfolio-featured-card');
+
+    const badge = card.querySelector('.badge');
+    if (badge) badge.textContent = 'SELECTED WORK';
+
+    const number = document.createElement('span');
+    number.className = 'portfolio-card-index';
+    number.textContent = String(index + 1).padStart(2, '0');
+    card.prepend(number);
+
+    container.appendChild(card);
+  });
+}
+
 export function renderProjects() {
   const container = document.getElementById('projects-container');
   if (!container) return;
@@ -123,6 +158,7 @@ export async function loadProjects() {
 
     projects = data || [];
     renderProjects();
+    renderFeaturedProjects();
 
     const count = document.getElementById('home-project-count');
 

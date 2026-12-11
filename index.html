@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Yohai Is a Dev — Projects, games, experiments and developer community.">
+  <meta name="description" content="Yohai Is a Dev — a personal portfolio of web projects, tools and experiments, with games and community features.">
   <meta name="theme-color" content="#080b14">
 
   <title>Yohai Is a Dev</title>
@@ -170,74 +170,63 @@
 
         <!-- HOME -->
         <section id="page-home" class="page-view active">
-          <div class="hero-card glass-panel">
-            <div class="hero-content">
-              <div class="hero-eyebrow">
-                <span class="pulse-dot cyan"></span>
-                <span class="mono-xs">SYSTEM ONLINE // DEVELOPER PLATFORM</span>
+          <div class="portfolio-hero">
+            <div class="portfolio-hero-copy">
+              <div class="portfolio-kicker"><span class="portfolio-kicker-mark"></span> DEVELOPER · CREATOR</div>
+              <p class="portfolio-index">A PERSONAL WORKSPACE / 2026</p>
+              <h1 class="portfolio-title">Ideas become<br><span>things you can use.</span></h1>
+              <p class="portfolio-intro">I'm Yohai. I build websites, tools and experiments — then bring the best of them together here.</p>
+              <div class="portfolio-actions">
+                <button class="portfolio-primary-action" data-nav="projects">Explore my projects <span aria-hidden="true">↗</span></button>
+                <button class="portfolio-secondary-action" data-nav="games">Visit the arcade <span aria-hidden="true">→</span></button>
               </div>
-
-              <h1 class="hero-title">Yohai Is a Dev</h1>
-
-<div class="hero-cta-group">
-                <button class="btn btn-primary btn-lg" data-nav="projects">Explore Projects →</button>
-                <button class="btn btn-secondary btn-lg" data-nav="community">Join Community</button>
-                <button class="btn btn-ghost btn-lg" data-nav="games">Play Games</button>
-              </div>
+              <div class="portfolio-proofline"><span class="portfolio-proof-dot"></span> Created and curated by Yohai</div>
             </div>
-
-            <div class="hero-terminal">
-              <div class="terminal-header">
-                <span class="dot red"></span>
-                <span class="dot yellow"></span>
-                <span class="dot green"></span>
-                <span class="mono-xs terminal-title">yohai@dev-core:~</span>
-              </div>
-              <pre class="terminal-body"><code>$ whoami
-yohai — developer & creator
-
-$ stack
-Frontend : HTML + CSS + JavaScript
-Backend  : Supabase
-Hosting  : GitHub Pages
-
-$ status
-<span class="t-out">SYSTEM ONLINE</span></code></pre>
+            <div class="portfolio-art" role="img" aria-label="Abstract geometric illustration representing connected ideas">
+              <div class="portfolio-art-orbit orbit-one"></div>
+              <div class="portfolio-art-orbit orbit-two"></div>
+              <div class="portfolio-art-core"><span>Y</span></div>
+              <div class="portfolio-art-node node-one"></div>
+              <div class="portfolio-art-node node-two"></div>
+              <div class="portfolio-art-node node-three"></div>
+              <div class="portfolio-art-caption"><span>FIG. 01</span><span>IDEA → BUILD → SHARE</span></div>
             </div>
           </div>
 
-          <div class="stats-grid">
-            <div class="stat-card glass-panel">
-              <div class="stat-label">TOTAL PROJECTS</div>
-              <div id="home-project-count" class="stat-value cyan">0</div>
-            </div>
-
-            <div class="stat-card glass-panel">
-              <div class="stat-label">COMMUNITY POSTS</div>
-              <div id="home-post-count" class="stat-value purple">0</div>
-            </div>
-
-            <div class="stat-card glass-panel">
-              <div class="stat-label">ARCADE MODULES</div>
-              <div class="stat-value green">6</div>
-            </div>
+          <div class="portfolio-meta-strip">
+            <div><span class="portfolio-meta-label">FOCUS</span><strong>Web projects & experiments</strong></div>
+            <div><span class="portfolio-meta-label">TOOLKIT</span><strong>HTML · CSS · JavaScript · Supabase</strong></div>
+            <div><span class="portfolio-meta-label">PROJECTS</span><strong id="home-project-count">—</strong></div>
           </div>
 
-          <div class="section-block">
-            <div class="section-header">
+          <section class="portfolio-work-section" aria-labelledby="featured-projects-title">
+            <div class="portfolio-section-heading">
               <div>
-                <h2 class="section-title">Featured Projects</h2>
-                <p class="section-desc">Explore community projects.</p>
+                <p class="portfolio-section-index">01 / SELECTED WORK</p>
+                <h2 id="featured-projects-title">A few things I've made.</h2>
+                <p>Projects and experiments, selected from the workshop.</p>
               </div>
-              <button class="btn btn-ghost btn-sm" data-nav="projects">View All →</button>
+              <button class="portfolio-text-link" data-nav="projects">All projects <span aria-hidden="true">↗</span></button>
             </div>
+            <div id="home-featured-projects" class="cards-grid portfolio-featured-grid" aria-live="polite">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+          </section>
 
-            <div id="home-featured-projects" class="cards-grid">
-              <div class="skeleton-card"></div>
-              <div class="skeleton-card"></div>
-              <div class="skeleton-card"></div>
-            </div>
-          </div>
+          <section class="portfolio-explore-row" aria-label="Explore more">
+            <button class="portfolio-explore-tile" data-nav="games">
+              <span class="portfolio-tile-number">02</span>
+              <span><strong>Play something</strong><small>Small games, quick challenges and interactive experiments.</small></span>
+              <span class="portfolio-tile-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="portfolio-explore-tile" data-nav="about">
+              <span class="portfolio-tile-number">03</span>
+              <span><strong>Behind the builds</strong><small>Learn more about this site and the person making it.</small></span>
+              <span class="portfolio-tile-arrow" aria-hidden="true">↗</span>
+            </button>
+          </section>
         </section>
 
         <!-- PROJECTS -->
