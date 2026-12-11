@@ -1,0 +1,597 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T21:21:59.611856+00:00",
+  "title": "Design System: Yohai Is a Dev",
+  "extensions": {
+    "colorMeta": {
+      "wall": {
+        "role": "primary",
+        "displayName": "Cobalt Wall",
+        "canonical": "#1c2fe8",
+        "tonalRamp": [
+          "#141739",
+          "#0c177a",
+          "#1220af",
+          "#172ae4",
+          "#4958ed",
+          "#7e89f2",
+          "#b3b9f7",
+          "#ecedf8"
+        ]
+      },
+      "wall-deep": {
+        "role": "primary",
+        "displayName": "Cobalt Deep",
+        "canonical": "#1424b8",
+        "tonalRamp": [
+          "#141739",
+          "#0d187a",
+          "#1322ae",
+          "#192ce3",
+          "#4a5aeb",
+          "#7f8af1",
+          "#b3baf7",
+          "#ecedf8"
+        ]
+      },
+      "wall-light": {
+        "role": "primary",
+        "displayName": "Cobalt Light",
+        "canonical": "#3347ff",
+        "tonalRamp": [
+          "#0f143d",
+          "#000d87",
+          "#0013c1",
+          "#0019fb",
+          "#374aff",
+          "#717fff",
+          "#abb3ff",
+          "#ebecfa"
+        ]
+      },
+      "lacquer": {
+        "role": "neutral",
+        "displayName": "Lacquer",
+        "canonical": "#0c0d16",
+        "tonalRamp": [
+          "#1f212d",
+          "#303457",
+          "#444a7d",
+          "#5960a3",
+          "#7d83b8",
+          "#a3a7cd",
+          "#c9cbe1",
+          "#f0f0f4"
+        ]
+      },
+      "lacquer-2": {
+        "role": "neutral",
+        "displayName": "Lacquer Raised",
+        "canonical": "#171827",
+        "tonalRamp": [
+          "#20212c",
+          "#323455",
+          "#484b79",
+          "#5d619e",
+          "#8184b5",
+          "#a6a8ca",
+          "#cacce0",
+          "#f0f1f4"
+        ]
+      },
+      "lacquer-3": {
+        "role": "neutral",
+        "displayName": "Lacquer Hover",
+        "canonical": "#232538",
+        "tonalRamp": [
+          "#21222c",
+          "#343753",
+          "#4a4f77",
+          "#61669b",
+          "#8488b2",
+          "#a8abc8",
+          "#cbcddf",
+          "#f0f1f4"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#14141c",
+        "tonalRamp": [
+          "#22222a",
+          "#38384f",
+          "#505071",
+          "#696993",
+          "#8a8aac",
+          "#acacc4",
+          "#cecedc",
+          "#f1f1f4"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f4f1ea",
+        "tonalRamp": [
+          "#2d291f",
+          "#584c2e",
+          "#7f6d42",
+          "#a58d56",
+          "#baa77c",
+          "#cec1a2",
+          "#e2dac8",
+          "#f5f3f0"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "grey-blue": {
+        "role": "neutral",
+        "displayName": "Grey Blue",
+        "canonical": "#d6d9ff",
+        "tonalRamp": [
+          "#0f133d",
+          "#000a87",
+          "#000ec1",
+          "#0012fb",
+          "#3745ff",
+          "#717bff",
+          "#abb1ff",
+          "#ebecfa"
+        ]
+      },
+      "grey-blue-soft": {
+        "role": "neutral",
+        "displayName": "Soft Grey Blue",
+        "canonical": "#b9bdf2",
+        "tonalRamp": [
+          "#161936",
+          "#151c72",
+          "#1e28a3",
+          "#2733d4",
+          "#5660e0",
+          "#878ee9",
+          "#b8bcf2",
+          "#edeef8"
+        ]
+      },
+      "placeholder": {
+        "role": "neutral",
+        "displayName": "Placeholder Lilac",
+        "canonical": "#9fa4e8",
+        "tonalRamp": [
+          "#181a34",
+          "#1a206d",
+          "#252d9c",
+          "#313bcb",
+          "#5d66d8",
+          "#8c92e4",
+          "#bbbfef",
+          "#eeeef7"
+        ]
+      },
+      "nav-text": {
+        "role": "neutral",
+        "displayName": "Nav Text",
+        "canonical": "#e4e6ff",
+        "tonalRamp": [
+          "#0f133d",
+          "#000a87",
+          "#000ec1",
+          "#0013fb",
+          "#3745ff",
+          "#717bff",
+          "#abb1ff",
+          "#ebecfa"
+        ]
+      },
+      "yellow": {
+        "role": "accent",
+        "displayName": "Tape Yellow",
+        "canonical": "#ffd400",
+        "tonalRamp": [
+          "#3d350f",
+          "#877000",
+          "#c1a100",
+          "#fbd100",
+          "#ffdd37",
+          "#ffe771",
+          "#fff1ab",
+          "#faf7eb"
+        ]
+      },
+      "yellow-hi": {
+        "role": "accent",
+        "displayName": "Tape Yellow Hover",
+        "canonical": "#ffe34d",
+        "tonalRamp": [
+          "#3d360f",
+          "#877200",
+          "#c1a300",
+          "#fbd400",
+          "#ffdf37",
+          "#ffe971",
+          "#fff2ab",
+          "#faf7eb"
+        ]
+      },
+      "orange": {
+        "role": "accent",
+        "displayName": "Shell Orange",
+        "canonical": "#ff5a1f",
+        "tonalRamp": [
+          "#3d1b0f",
+          "#872400",
+          "#c13300",
+          "#fb4200",
+          "#ff6b37",
+          "#ff9671",
+          "#ffc1ab",
+          "#faefeb"
+        ]
+      },
+      "pink": {
+        "role": "accent",
+        "displayName": "Shell Pink",
+        "canonical": "#ff4fa3",
+        "tonalRamp": [
+          "#3d0f25",
+          "#870040",
+          "#c1005c",
+          "#fb0078",
+          "#ff3796",
+          "#ff71b5",
+          "#ffabd3",
+          "#faebf2"
+        ]
+      },
+      "pink-hover": {
+        "role": "accent",
+        "displayName": "Shell Pink Hover",
+        "canonical": "#ff7fbb",
+        "tonalRamp": [
+          "#3d0f25",
+          "#87003f",
+          "#c1005b",
+          "#fb0076",
+          "#ff3795",
+          "#ff71b4",
+          "#ffabd2",
+          "#faebf2"
+        ]
+      },
+      "green": {
+        "role": "accent",
+        "displayName": "Shell Green",
+        "canonical": "#18c08a",
+        "tonalRamp": [
+          "#14382d",
+          "#0f7856",
+          "#15ac7b",
+          "#1cdfa1",
+          "#4de9b7",
+          "#81efcc",
+          "#b5f6e1",
+          "#ecf8f4"
+        ]
+      },
+      "sky": {
+        "role": "accent",
+        "displayName": "Shell Sky",
+        "canonical": "#7cc7ff",
+        "tonalRamp": [
+          "#0f2a3d",
+          "#004d87",
+          "#006fc1",
+          "#0090fb",
+          "#37a9ff",
+          "#71c2ff",
+          "#abdbff",
+          "#ebf3fa"
+        ]
+      },
+      "danger": {
+        "role": "accent",
+        "displayName": "Danger Coral",
+        "canonical": "#ff6b6b",
+        "tonalRamp": [
+          "#3d0f0f",
+          "#870000",
+          "#c10000",
+          "#fb0000",
+          "#ff3737",
+          "#ff7171",
+          "#ffabab",
+          "#faebeb"
+        ]
+      },
+      "danger-hover": {
+        "role": "accent",
+        "displayName": "Danger Coral Hover",
+        "canonical": "#ff8e8e",
+        "tonalRamp": [
+          "#3d0f0f",
+          "#870000",
+          "#c10000",
+          "#fb0000",
+          "#ff3737",
+          "#ff7171",
+          "#ffabab",
+          "#faebeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page and game titles, sheared skewX(-6deg)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Card titles (26px) and game card titles (28px)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Buttons and play action, Bricolage 800."
+      },
+      "marker": {
+        "displayName": "Marker",
+        "purpose": "Permanent Marker for scores, badges, tallies, spine labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Atkinson Hyperlegible reading text."
+      },
+      "body-lg": {
+        "displayName": "Body-Lg",
+        "purpose": "Subtitles and empty states, 18px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels and nav items, 15px bold."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Secondary captions, 13px, grey blue."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tape-drop",
+        "value": "drop-shadow(0 22px 22px rgba(5, 8, 70, 0.55))",
+        "purpose": "Home cassette only; grounds the hero object."
+      },
+      {
+        "name": "toast",
+        "value": "0 10px 30px rgba(5, 8, 70, 0.5)",
+        "purpose": "Toasts and the mobile bottom tape bar."
+      },
+      {
+        "name": "modal",
+        "value": "0 30px 70px rgba(5, 8, 70, 0.6)",
+        "purpose": "Modal card lifting off the cobalt wall."
+      },
+      {
+        "name": "modal-scrim",
+        "value": "rgba(5, 8, 70, 0.7)",
+        "purpose": "Modal backdrop tint, no blur."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Default easing: nav press, buttons, cards, spines, card flip, overlay."
+      },
+      {
+        "name": "world-in",
+        "value": "0.35s cubic-bezier(0.16, 1, 0.3, 1): opacity 0 and translateY(14px) to rest",
+        "purpose": "Every .page-view entrance; game overlay reuses it at 0.3s."
+      },
+      {
+        "name": "tape-eject",
+        "value": "140ms cubic-bezier(0.5, 0, 0.9, 0.6): translateY(-34px), opacity 0",
+        "purpose": "Outgoing tape on Home before a swap."
+      },
+      {
+        "name": "tape-insert",
+        "value": "260ms cubic-bezier(0.16, 1, 0.3, 1): translateY(46px) to 0, opacity 0 to 1",
+        "purpose": "Incoming tape; rotation stays -3deg."
+      },
+      {
+        "name": "reel-spin",
+        "value": "5s linear infinite",
+        "purpose": "Cassette reels on Home."
+      },
+      {
+        "name": "card-flip",
+        "value": "0.4s cubic-bezier(0.16, 1, 0.3, 1) rotateY(180deg)",
+        "purpose": "Memory Match cards; deal-in 0.4s, match-pop 0.3 to 0.5s."
+      },
+      {
+        "name": "card-hover-lift",
+        "value": "0.3s: project card translateY(-6px) rotate(-0.6deg); game card translateY(-8px) rotate(0)",
+        "purpose": "Collected-object lift; game cards rest at alternating -0.5deg and 0.5deg."
+      },
+      {
+        "name": "sound-toggle",
+        "value": "Ghost small button #games-sound-btn, label Sound on or Sound off, aria-pressed, persisted in localStorage yd-sound",
+        "purpose": "Game sfx are Web Audio, on by default, user-mutable."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "world.css forces animation and transition durations to 0.01ms; home.css also stops reels, eject and insert; games.js reads matchMedia",
+        "purpose": "Motion is decoration, never required."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "stack",
+        "value": "860px"
+      },
+      {
+        "name": "tape-bar",
+        "value": "760px"
+      },
+      {
+        "name": "game-compact",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Default .btn: transparent, 2px white outline, fills white on hover.",
+      "html": "<button class=\"ds-btn\">Next tape</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border:2px solid #fff;border-radius:999px;background:transparent;color:#fff;font:800 15px 'Bricolage Grotesque',sans-serif;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),background .18s,color .18s;}.ds-btn:hover{transform:translateY(-2px);background:#fff;color:#1424b8}.ds-btn:active{transform:translateY(1px) scale(.98)}.ds-btn:focus-visible{outline:3px solid #ffd400;outline-offset:3px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Yellow action, ink text.",
+      "html": "<button class=\"ds-btn-p\">Open project</button>",
+      "css": ".ds-btn-p{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border:2px solid #fff;border-radius:999px;background:transparent;color:#fff;font:800 15px 'Bricolage Grotesque',sans-serif;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),background .18s,color .18s;border-color:#ffd400;background:#ffd400;color:#14141c}.ds-btn-p:hover{transform:translateY(-2px);background:#ffe34d;border-color:#ffe34d}.ds-btn-p:focus-visible{outline:3px solid #ffd400;outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Pink fill for the second action.",
+      "html": "<button class=\"ds-btn-s\">Secondary</button>",
+      "css": ".ds-btn-s{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border:2px solid #fff;border-radius:999px;background:transparent;color:#fff;font:800 15px 'Bricolage Grotesque',sans-serif;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),background .18s,color .18s;border-color:#ff4fa3;background:#ff4fa3;color:#14141c}.ds-btn-s:hover{background:#ff7fbb;border-color:#ff7fbb}.ds-btn-s:focus-visible{outline:3px solid #ffd400;outline-offset:3px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action, coral fill.",
+      "html": "<button class=\"ds-btn-d\">Delete</button>",
+      "css": ".ds-btn-d{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border:2px solid #fff;border-radius:999px;background:transparent;color:#fff;font:800 15px 'Bricolage Grotesque',sans-serif;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),background .18s,color .18s;border-color:#ff6b6b;background:#ff6b6b;color:#14141c}.ds-btn-d:hover{background:#ff8e8e;border-color:#ff8e8e}.ds-btn-d:focus-visible{outline:3px solid #ffd400;outline-offset:3px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet 10% white wash; used for Sound on.",
+      "html": "<button class=\"ds-btn-g\">Sound on</button>",
+      "css": ".ds-btn-g{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border:2px solid #fff;border-radius:999px;background:transparent;color:#fff;font:800 15px 'Bricolage Grotesque',sans-serif;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),background .18s,color .18s;min-height:38px;padding:7px 16px;font-size:14px;border-color:transparent;background:rgba(255,255,255,.1)}.ds-btn-g:hover{background:#fff;color:#1424b8}.ds-btn-g:focus-visible{outline:3px solid #ffd400;outline-offset:3px}"
+    },
+    {
+      "name": "Top Deck Nav",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Lacquer pill bar with SVG icons and labels; bottom tape bar under 760px.",
+      "html": "<nav class=\"ds-deck\"><a class=\"ds-ni on\"><svg viewBox=\"0 0 24 24\" width=\"19\" height=\"19\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10\"/></svg>Home</a><a class=\"ds-ni\"><svg viewBox=\"0 0 24 24\" width=\"19\" height=\"19\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"11\" rx=\"5\"/><path d=\"M7 10v5M4.5 12.5h5\"/><circle cx=\"16\" cy=\"11.5\" r=\"1\"/><circle cx=\"18.5\" cy=\"14\" r=\"1\"/></svg>Games</a></nav>",
+      "css": ".ds-deck{display:inline-flex;gap:4px;padding:8px 10px;border-radius:999px;background:#0c0d16}.ds-ni{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:999px;color:#e4e6ff;font:700 15px 'Atkinson Hyperlegible',sans-serif;cursor:pointer}.ds-ni:hover{background:rgba(255,255,255,.12);color:#fff}.ds-ni.on{background:#ffd400;color:#14141c}.ds-ni:focus-visible{outline:3px solid #ffd400;outline-offset:3px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "form-input",
+      "description": "Lacquer-raised field, 2px translucent border, yellow border on focus.",
+      "html": "<input class=\"ds-in\" placeholder=\"Search projects\">",
+      "css": ".ds-in{width:100%;min-height:46px;padding:11px 16px;border:2px solid rgba(255,255,255,.25);border-radius:14px;background:#171827;color:#fff;font:16px 'Atkinson Hyperlegible',sans-serif}.ds-in::placeholder{color:#9fa4e8}.ds-in:hover{border-color:rgba(255,255,255,.5)}.ds-in:focus{border-color:#ffd400;background:#0c0d16;outline:none}"
+    },
+    {
+      "name": "Project Card",
+      "kind": "card",
+      "refersTo": "project-card",
+      "description": "Lacquer card with a shell-colour top strip; lifts and tilts on hover.",
+      "html": "<article class=\"ds-card\"><h3>Project name</h3><p>One line about it.</p><a>Open</a></article>",
+      "css": ".ds-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:22px;background:#0c0d16;color:#fff;overflow:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1)}.ds-card::before{content:'';display:block;height:14px;margin:-22px -22px 6px;background:#ff5a1f}.ds-card:hover{transform:translateY(-6px) rotate(-.6deg)}.ds-card h3{margin:0;font:800 26px/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}.ds-card p{margin:0;color:#e4e6ff}.ds-card a{align-self:flex-start;padding:9px 20px;border-radius:999px;background:#ffd400;color:#14141c;font:800 16px 'Bricolage Grotesque',sans-serif}.ds-card a:hover{background:#ffe34d}"
+    },
+    {
+      "name": "Game Card",
+      "kind": "card",
+      "refersTo": "game-card",
+      "description": "Arcade hub card: shell-coloured art block over lacquer body, resting at a slight tilt.",
+      "html": "<button class=\"ds-gc\"><span class=\"ds-art\"><svg viewBox=\"0 0 160 100\" width=\"110\"><rect x=\"50\" y=\"76\" width=\"60\" height=\"14\" fill=\"#ff5a1f\"/><rect x=\"56\" y=\"60\" width=\"54\" height=\"14\" fill=\"#ffd400\"/><rect x=\"56\" y=\"44\" width=\"48\" height=\"14\" fill=\"#ff4fa3\"/></svg></span><span class=\"ds-gb\"><b>Stack</b><span>Drop blocks, build high.</span><i>Best 12</i></span></button>",
+      "css": ".ds-gc{display:flex;flex-direction:column;width:300px;padding:0;overflow:hidden;border:0;border-radius:24px;background:#0c0d16;color:#fff;text-align:left;cursor:pointer;transform:rotate(-.5deg);transition:transform .3s cubic-bezier(.16,1,.3,1)}.ds-gc:hover{transform:translateY(-8px) rotate(0)}.ds-art{display:grid;place-items:center;height:170px;background:#18c08a}.ds-gb{display:flex;flex-direction:column;gap:6px;padding:18px 22px 22px}.ds-gb b{font:800 28px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}.ds-gb span{color:#e4e6ff;font:16px 'Atkinson Hyperlegible',sans-serif}.ds-gb i{align-self:flex-start;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.12);font:normal 14px 'Permanent Marker',cursive}.ds-gc:focus-visible{outline:3px solid #ffd400;outline-offset:3px}"
+    },
+    {
+      "name": "Game Stage Overlay",
+      "kind": "custom",
+      "refersTo": "game-stage",
+      "description": "Lacquer frame holding the canvas, with an 88% lacquer overlay carrying the sheared title and a button.",
+      "html": "<div class=\"ds-fr\"><div class=\"ds-ov\"><h3>Game over</h3><p>Score 14</p><button>Play again</button></div></div>",
+      "css": ".ds-fr{position:relative;width:340px;height:220px;padding:14px;border-radius:24px;background:#0c0d16}.ds-ov{position:absolute;inset:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:14px;background:rgba(12,13,22,.88);color:#fff;text-align:center}.ds-ov h3{margin:0;font:800 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;transform:skewX(-6deg)}.ds-ov p{margin:0;font:17px 'Atkinson Hyperlegible',sans-serif}.ds-ov button{padding:10px 22px;border:0;border-radius:999px;background:#ffd400;color:#14141c;font:800 15px 'Bricolage Grotesque',sans-serif;cursor:pointer}.ds-ov button:focus-visible{outline:3px solid #ffd400;outline-offset:3px}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Lacquer pill-ish notice with a cobalt shadow.",
+      "html": "<div class=\"ds-toast\">Saved</div>",
+      "css": ".ds-toast{display:inline-block;padding:14px 20px;border-radius:16px;background:#0c0d16;box-shadow:0 10px 30px rgba(5,8,70,.5);color:#fff;font:700 16px 'Atkinson Hyperlegible',sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Mixtape Rack",
+    "overview": "The site is a mixtape world. Home is a rack of cassettes with one tape in a tilted player; the arcade is a shelf of collectable game cards; everything else is a lacquer-black object sitting on a flat cobalt wall. Shell colours (orange, pink, green, sky, yellow, paper) belong to collected things, and yellow is the single action colour.\n\nThe voice is loud, hand-made and friendly: marker-pen labels, sheared display titles, saturated plastic colour, physical motion (tapes eject and insert, cards tilt and lift, cards flip). It refuses the dark neon dashboard, glass, glow and gradient surfaces.",
+    "keyCharacteristics": [
+      "Flat cobalt wall (#1c2fe8) with lacquer (#0c0d16) for every panel, bar, card and modal.",
+      "Top deck navigation: a lacquer pill bar with SVG icons, which becomes a bottom tape bar under 760px.",
+      "Yellow (#ffd400) is the one action and \"current\" colour; shell colours never mean state.",
+      "Display titles in Bricolage Grotesque 800, sheared skewX(-6deg); Permanent Marker for scores and small labels.",
+      "Every button is a 999px pill; surfaces use 12, 16, 20, 24 and 26px corners.",
+      "Motion is physical and easing is one curve; reduced motion collapses everything."
+    ],
+    "rules": [
+      {
+        "name": "The One Play Colour Rule",
+        "body": "Yellow means \"act here\" or \"this is current\". Shell colours mark things you collect, never state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Wall Stays Flat Rule",
+        "body": "The cobalt wall carries no gradient, glow, grid or orb; `world.css` hides the legacy overlays.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cobalt Shadow Rule",
+        "body": "Where a shadow is needed it is blurred and tinted rgba(5, 8, 70, *); no black, no hard offset, no glow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use cobalt #1c2fe8 flat as the wall and lacquer #0c0d16 for every panel, bar, card and modal.",
+      "**Do** keep yellow #ffd400 as the single action and current-state colour, with hover #ffe34d.",
+      "**Do** make every button, tab, chip and nav item a 999px pill, at least 38px high (44px by default).",
+      "**Do** use Bricolage Grotesque 800 skewX(-6deg) for titles and Permanent Marker only for small labels, scores and tallies.",
+      "**Do** use #d6d9ff for secondary text, #9fa4e8 for placeholders and #ff6b6b for danger (hover #ff8e8e).",
+      "**Do** tint every real shadow rgba(5, 8, 70, *) and keep chrome shadow-free.",
+      "**Do** ease with cubic-bezier(0.16, 1, 0.3, 1) and honour prefers-reduced-motion.",
+      "**Do** keep a 3px yellow focus outline with 3px offset on every interactive element."
+    ],
+    "donts": [
+      "**Don't** add gradients, glow, grid overlays, glass blur or neon to wall, chrome or cards.",
+      "**Don't** use shell colours (orange, pink, green, sky) for UI state; they belong to collected objects, and pink only as the secondary button.",
+      "**Don't** shadow buttons, nav or cards; only the cassette, toasts, the mobile tape bar and modals.",
+      "**Don't** invent projects, scores or screenshots; content comes from real records.",
+      "**Don't** copy `css/auth-page.css` or the pre-world rules in `style.css`, `css/base.css` and `css/components.css` into new work.",
+      "**Don't** set body text below 13px or in Permanent Marker."
+    ]
+  }
+}

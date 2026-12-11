@@ -26,9 +26,22 @@ export function getCachedProjects() {
   return [...projects];
 }
 
+const SHELL_COLORS = ['#ff5a1f', '#ffd400', '#ff4fa3', '#18c08a', '#7cc7ff', '#f4f1ea'];
+
+function shellColor(id) {
+  let h = 2166136261;
+  const value = String(id);
+  for (let i = 0; i < value.length; i += 1) {
+    h ^= value.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return SHELL_COLORS[(h >>> 0) % SHELL_COLORS.length];
+}
+
 function renderProject(project) {
   const card = document.createElement('article');
   card.className = 'project-card';
+  card.style.setProperty('--shell', shellColor(project.id));
 
   const heading = document.createElement('h3');
   heading.textContent = project.title || 'Untitled project';
@@ -80,41 +93,6 @@ function renderProject(project) {
   return card;
 }
 
-function renderFeaturedProjects() {
-  const container = document.getElementById('home-featured-projects');
-  if (!container) return;
-
-  container.replaceChildren();
-  const featured = projects.slice(0, 3);
-
-  if (!featured.length) {
-    const empty = document.createElement('div');
-    empty.className = 'portfolio-empty-state';
-    const title = document.createElement('strong');
-    title.textContent = 'The workshop is getting ready.';
-    const description = document.createElement('p');
-    description.textContent = 'New projects will appear here when they are added.';
-    empty.append(title, description);
-    container.appendChild(empty);
-    return;
-  }
-
-  featured.forEach((project, index) => {
-    const card = renderProject(project);
-    card.classList.add('portfolio-featured-card');
-
-    const badge = card.querySelector('.badge');
-    if (badge) badge.textContent = 'SELECTED WORK';
-
-    const number = document.createElement('span');
-    number.className = 'portfolio-card-index';
-    number.textContent = String(index + 1).padStart(2, '0');
-    card.prepend(number);
-
-    container.appendChild(card);
-  });
-}
-
 export function renderProjects() {
   const container = document.getElementById('projects-container');
   if (!container) return;
@@ -149,22 +127,27 @@ export async function loadProjects() {
   const container = document.getElementById('projects-container');
 
   try {
-    const { data, error } = await getSupabase()
+    const withImage = 'id, title, description, url, image_url, created_by, created_at';
+    const withoutImage = 'id, title, description, url, created_by, created_at';
+
+    let { data, error } = await getSupabase()
       .from('projects')
-      .select('id, title, description, url, created_by, created_at')
+      .select(withImage)
       .order('created_at', { ascending: false });
+
+    // The optional image_url column comes from supabase/06_project_images.sql.
+    // Until it exists, load projects without it so nothing breaks.
+    if (error && /image_url/i.test(error.message || '')) {
+      ({ data, error } = await getSupabase()
+        .from('projects')
+        .select(withoutImage)
+        .order('created_at', { ascending: false }));
+    }
 
     if (error) throw error;
 
     projects = data || [];
     renderProjects();
-    renderFeaturedProjects();
-
-    const count = document.getElementById('home-project-count');
-
-    if (count) {
-      count.textContent = String(projects.length);
-    }
 
     window.dispatchEvent(
       new CustomEvent('projects:loaded', {
@@ -180,6 +163,7 @@ export async function loadProjects() {
       container.textContent = 'Could not load projects.';
     }
 
+    window.dispatchEvent(new CustomEvent('projects:failed'));
     showToast(error.message || 'Could not load projects.', 'error');
     return [];
   }
@@ -217,6 +201,9 @@ export function openProjectFormModal(project = null) {
   }
   if (urlInput) urlInput.value = project?.url || '';
 
+  const imageInput = document.getElementById('project-image');
+  if (imageInput) imageInput.value = project?.image_url || '';
+
   modal.hidden = false;
   modal.classList.add('open');
 }
@@ -249,6 +236,7 @@ async function saveProject(event) {
   const title = titleInput?.value.trim() || '';
   const description = descriptionInput?.value.trim() || '';
   const url = urlInput?.value.trim() || '';
+  const imageUrl = document.getElementById('project-image')?.value.trim() || '';
 
   if (title.length < 2 || description.length < 5) {
     showToast('Please enter a title and a longer description.', 'warning');
@@ -260,12 +248,21 @@ async function saveProject(event) {
     return;
   }
 
+  if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+    showToast('Screenshot links must start with http:// or https://.', 'warning');
+    return;
+  }
+
   // Only columns that actually exist in the projects table.
   const projectData = {
     title,
     description,
     url: url || null
   };
+
+  // Only send image_url when it is used, so saving works before the migration runs.
+  const hadImage = projects.find((item) => item.id === editingProjectId)?.image_url;
+  if (imageUrl || hadImage) projectData.image_url = imageUrl || null;
 
   try {
     let result;

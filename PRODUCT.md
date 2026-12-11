@@ -6,6 +6,9 @@
 
 web
 
+## Stack
+Existing codebase, kept: static HTML, modular CSS, vanilla JavaScript, Supabase, no build step, GitHub Pages. The site is intended to live as a `.is-a.dev` subdomain.
+
 ## Users
 
 The primary audience is the general public. Visitors arrive to discover Yohai's work, projects, experiments, and creative output. The site is a personal showcase owned and curated by Yohai.
@@ -13,6 +16,9 @@ The primary audience is the general public. Visitors arrive to discover Yohai's 
 ## Product Purpose
 
 Yohai Is a Dev is a personal website for presenting Yohai's projects, creations, and development work. Success means visitors can quickly understand what Yohai has made, explore selected work, and find the site's additional interactive content.
+
+## Redesign Brief (confirmed by the owner)
+The owner asked for a full redesign of the site so it looks better: a `.is-a.dev` site that shows off their projects. In scope, in the owner's words: redesign it, add features, make the UI/UX designs, redesign the minigames, "anything that will make it better". This extends the earlier Home-only pass to every surface (projects, games, community, about, auth, admin). Specific features to add are not yet chosen; they are open decisions to propose and confirm per surface.
 
 ## Positioning
 
@@ -29,6 +35,7 @@ Visitors browse the site on desktop and mobile. The owner maintains and curates 
 - Project creation and curation are owner-controlled. The site is intended to showcase Yohai's work, not to become a public directory where visitors publish their own projects.
 - Existing account roles and moderation features are documented in the repository README. Whether visitor-authored community posts remain part of the product is an open decision and must not be assumed during redesign.
 - Preserve truthful project information and existing working functionality unless Yohai explicitly approves changing it.
+- The redesign covers all pages and may add features, but new features must serve showing off projects or support it; the owner confirms each before it ships.
 - The visual redesign may reorganize or simplify pages and navigation; it must not invent projects, user metrics, testimonials, or product capabilities.
 
 ## Brand Commitments

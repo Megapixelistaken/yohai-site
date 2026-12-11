@@ -5,6 +5,7 @@
 
 import { initializeAuth, getAuthState, signOut } from './auth.js';
 import { initializeNavigation, navigateTo } from './navigation.js';
+import { initializeHome } from './home.js';
 import { initializeSettings } from './settings.js';
 import { initializeProjects, loadProjects } from './projects.js';
 import { initializeCommunity, loadCommunityPosts } from './community.js';
@@ -103,6 +104,7 @@ async function initializeApp() {
 
   try {
     await initializeAuth();
+    initializeHome();
     initializeNavigation();
     initializeSettings();
     initializeProjects();

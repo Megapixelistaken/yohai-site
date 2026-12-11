@@ -30,15 +30,15 @@ export function showToast(message, type = 'info', duration = TOAST_DURATION) {
   toast.setAttribute('role', 'status');
 
   const icons = {
-    success: '✓',
-    error: '✕',
-    warning: '⚠',
-    info: 'ⓘ'
+    success: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    error: '<path d="M6 6l12 12M18 6L6 18"/>',
+    warning: '<path d="M12 4v10M12 19v.5"/>',
+    info: '<path d="M12 11v6M12 7v.5"/>'
   };
 
   const icon = document.createElement('span');
   icon.className = 'toast-icon';
-  icon.textContent = icons[safeType];
+  icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${icons[safeType]}</svg>`;
 
   const text = document.createElement('span');
   text.className = 'toast-message';
@@ -47,7 +47,7 @@ export function showToast(message, type = 'info', duration = TOAST_DURATION) {
   const closeButton = document.createElement('button');
   closeButton.className = 'toast-close';
   closeButton.type = 'button';
-  closeButton.textContent = '×';
+  closeButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   closeButton.setAttribute('aria-label', 'Close notification');
 
   closeButton.addEventListener('click', () => {

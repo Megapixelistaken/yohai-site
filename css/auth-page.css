@@ -36,8 +36,8 @@
 .auth-brand { display: inline-flex; align-items: center; gap: 11px; margin-bottom: 32px; color: #f2f7ff; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-decoration: none; }
 .auth-brand strong { color: #71e7f4; }
 .auth-brand-logo { display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid rgba(79,222,242,.5); border-radius: 12px; color: #71e7f4; background: rgba(42,184,213,.1); font: 700 19px 'Space Grotesk', sans-serif; box-shadow: 0 0 22px rgba(45,204,230,.12); }
-.auth-kicker { display: flex; align-items: center; gap: 9px; margin-bottom: 13px; color: #8fa3bd; font: 10px 'JetBrains Mono', monospace; letter-spacing: .12em; }
-.auth-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #57e6ad; box-shadow: 0 0 12px #57e6ad; }
+
+
 .auth-card h1 { margin: 0; color: #f5f8ff; font: 700 clamp(29px, 6vw, 36px)/1.15 'Space Grotesk', Inter, sans-serif; letter-spacing: -.04em; }
 .auth-subtitle { margin: 10px 0 27px; color: #9eacc1; font-size: 14px; line-height: 1.6; }
 .auth-form { display: flex; flex-direction: column; gap: 18px; }
@@ -85,3 +85,37 @@
   .auth-card { padding: 25px 20px; border-radius: 18px; }
   .auth-brand { margin-bottom: 26px; }
 }
+
+/* ---- Mixtape world ---- */
+.auth-page-body { background: var(--wall); color: #fff; font-family: var(--read-font); }
+.auth-bg-grid, .auth-glow { display: none; }
+.auth-back-link { color: #fff; font-size: 15px; font-weight: 700; }
+.auth-back-link:hover, .auth-guest-link:hover { color: var(--yellow); }
+.auth-card { border: 0; border-radius: 28px; background: var(--lacquer); box-shadow: none; backdrop-filter: none; }
+.auth-brand { color: #fff; font-family: var(--display-font); font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.auth-brand strong { color: var(--yellow); }
+.auth-brand-logo { border: 0; border-radius: 10px; background: var(--yellow); box-shadow: none; color: var(--ink); font-family: var(--display-font); }
+
+.auth-card h1 { font-family: var(--display-font); font-size: clamp(34px, 7vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; transform: skewX(-6deg); transform-origin: left bottom; }
+.auth-page-card h1 { font-family: var(--display-font); }
+.auth-field label { color: #fff; font-size: 15px; font-weight: 700; }
+.auth-field input { min-height: 48px; border: 2px solid rgba(255,255,255,.25); border-radius: 14px; background: var(--lacquer-2); color: #fff; font-size: 16px; }
+.auth-field input::placeholder { color: #9fa4e8; }
+.auth-field input:focus { border-color: var(--yellow); box-shadow: none; }
+.auth-submit, .auth-secondary, .auth-secondary-btn, .auth-switch, .auth-guest-link {
+  min-height: 50px; border-radius: 999px; font-family: var(--display-font); font-size: 16px; font-weight: 800;
+}
+.auth-submit { border: 0; background: var(--yellow); color: var(--ink); box-shadow: none; }
+.auth-submit:hover { background: var(--yellow-hi); }
+.auth-divider { color: #d6d9ff; font-family: var(--read-font); font-size: 14px; }
+.auth-guest-link { border: 2px solid rgba(255,255,255,.3); background: transparent; color: #fff; }
+.auth-guest-link:hover { background: #fff; color: var(--wall-deep); }
+.auth-note, .auth-footer, .auth-page-body small, .auth-subtitle { color: #d6d9ff; font-size: 15px; }
+.auth-switch { border: 2px solid var(--pink); background: var(--pink); color: var(--ink); }
+.auth-switch:hover { background: #ff7fbb; border-color: #ff7fbb; filter: none; }
+.auth-footnote { color: #d6d9ff; font-size: 15px; }
+.auth-error { border: 0; border-radius: 12px; background: #ff6b6b; color: var(--ink); font-size: 15px; font-weight: 700; }
+.auth-message { border: 0; border-radius: 12px; background: var(--green); color: var(--ink); font-size: 15px; font-weight: 700; }
+
+.auth-icon { width: 18px; height: 18px; flex: none; vertical-align: -3px; }
+.auth-back-link { display: inline-flex; align-items: center; gap: 8px; }

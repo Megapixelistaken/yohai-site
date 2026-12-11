@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b14">
+  <meta name="theme-color" content="#1c2fe8">
   <meta name="description" content="Sign in or create your Yohai Is a Dev account.">
   <title>Account Access | Yohai Is a Dev</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@700;800&family=Permanent+Marker&family=Heebo:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./css/components.css">
   <link rel="stylesheet" href="./css/animations.css">
   <link rel="stylesheet" href="./css/responsive.css">
+  <link rel="stylesheet" href="./css/world.css">
   <link rel="stylesheet" href="./css/auth-page.css">
 </head>
 <body class="auth-page-body">
@@ -22,7 +23,7 @@
   <div class="auth-glow auth-glow-two" aria-hidden="true"></div>
 
   <main class="auth-layout">
-    <a class="auth-back-link" href="./index.html">← Back to Yohai Is a Dev</a>
+    <a class="auth-back-link" href="./index.html"><svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to Yohai Is a Dev</a>
 
     <section class="auth-card" aria-labelledby="auth-page-title">
       <a class="auth-brand" href="./index.html" aria-label="Yohai Is a Dev home">
@@ -30,7 +31,6 @@
         <span>YOHAI <strong>IS A DEV</strong></span>
       </a>
 
-      <div class="auth-kicker"><span class="auth-status-dot"></span> SECURE ACCOUNT PORTAL</div>
       <h1 id="auth-page-title">Welcome back</h1>
       <p id="auth-page-subtitle" class="auth-subtitle">Sign in to continue to your developer space.</p>
 
@@ -68,7 +68,7 @@
 
       <a class="auth-guest-link" href="./index.html">
         <span>Continue as guest</span>
-        <span aria-hidden="true">→</span>
+        <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
 
       <p class="auth-footnote">You can explore the site without an account. An account is only needed for member features.</p>

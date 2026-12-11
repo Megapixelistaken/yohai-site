@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Yohai Is a Dev — a personal portfolio of web projects, tools and experiments, with games and community features.">
-  <meta name="theme-color" content="#080b14">
+  <meta name="theme-color" content="#1c2fe8">
 
   <title>Yohai Is a Dev</title>
 
@@ -13,20 +13,19 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:wght@700;800&family=Heebo:wght@700;800&family=Permanent+Marker&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
 <!-- Site styles -->
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./css/components.css">
   <link rel="stylesheet" href="./css/animations.css">
   <link rel="stylesheet" href="./css/responsive.css">
+  <link rel="stylesheet" href="./css/world.css">
+  <link rel="stylesheet" href="./css/home.css">
+  <link rel="stylesheet" href="./css/games.css">
 </head>
 
-<body>
-  <div class="bg-grid-overlay" aria-hidden="true"></div>
-  <div class="bg-glow-orb orb-1" aria-hidden="true"></div>
-  <div class="bg-glow-orb orb-2" aria-hidden="true"></div>
-
+<body class="world">
   <!-- Toast notifications -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
@@ -39,194 +38,130 @@
   <!-- Banned account screen -->
  <div id="banned-screen" class="banned-overlay" hidden>
     <div class="banned-card glass-panel">
-      <div class="banned-icon">⛔</div>
+      <div class="banned-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div>
       <h1>Account Suspended</h1>
       <p>Your account has been restricted by platform administrators.</p>
       <button id="banned-logout-btn" class="btn btn-danger">Sign Out</button>
     </div>
   </div>
 
-  <!-- Live ticker -->
-  <header class="live-ticker-bar">
-    <div class="ticker-badge">
-      <span class="pulse-dot cyan"></span>
-      <span>LIVE DEPLOYMENTS</span>
-    </div>
-    <div class="ticker-viewport">
-      <div id="live-projects-track" class="ticker-track">
-        <span class="ticker-placeholder">Welcome to Yohai Is a Dev</span>
-      </div>
-    </div>
-  </header>
-
   <div class="app-shell">
 
-    <!-- Sidebar backdrop -->
-    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+    <!-- Top deck: brand, navigation, account -->
+    <header id="app-sidebar" class="deck-bar">
+      <a href="#home" class="brand-link" data-nav="home" aria-label="Yohai Is a Dev, home">
+        <svg class="brand-mark" viewBox="0 0 40 28" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="26" rx="6" fill="#ffd400"/>
+          <rect x="5" y="4" width="30" height="9" rx="2" fill="#f4f1ea"/>
+          <circle cx="14" cy="20" r="3.5" fill="#14141c"/>
+          <circle cx="26" cy="20" r="3.5" fill="#14141c"/>
+        </svg>
+        <span class="brand-name">Yohai Is a Dev</span>
+      </a>
 
-    <!-- Sidebar -->
-    <aside id="app-sidebar" class="sidebar glass-panel">
-      <div class="sidebar-header">
-        <a href="#home" class="brand-link" data-nav="home">
-          <img src="./assets/logo.svg" alt="Yohai Is a Dev" class="brand-logo">
-          <span>Yohai Is a Dev</span>
-        </a>
-        <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close sidebar">✕</button>
-      </div>
-
-      <nav class="sidebar-nav">
-        <div class="nav-section-label">PLATFORM</div>
-
-        <button class="nav-item active" data-nav="home">
-          <span class="nav-icon">⌂</span>
-          <span>Home</span>
-        </button>
-
-        <button class="nav-item" data-nav="projects">
-          <span class="nav-icon">◈</span>
-          <span>Projects</span>
-        </button>
-
-        <button class="nav-item" data-nav="games">
-          <span class="nav-icon">❖</span>
-          <span>Mini Games</span>
-        </button>
-
-        <button class="nav-item" data-nav="community">
-          <span class="nav-icon">⌘</span>
-          <span>Community</span>
-        </button>
-
-        <div class="nav-section-label">ACCOUNT & SYSTEM</div>
-
-        <button id="sidebar-profile-btn" class="nav-item" data-nav="profile" hidden>
-          <span class="nav-icon">◉</span>
-          <span>My Profile</span>
-        </button>
-
-        <button id="admin-nav-item" class="nav-item" data-nav="admin" hidden>
-          <span class="nav-icon">⚡</span>
-          <span>Admin Panel</span>
-        </button>
-
-        <button class="nav-item" data-nav="settings">
-          <span class="nav-icon">⚙</span>
-          <span>Settings</span>
-        </button>
-
-        <button class="nav-item" data-nav="about">
-          <span class="nav-icon">ℹ</span>
-          <span>About</span>
-        </button>
-
-        <button class="nav-item" data-nav="contact">
-          <span class="nav-icon">✉</span>
-          <span>Contact</span>
-        </button>
+      <nav class="sidebar-nav" aria-label="Main">
+          <button class="nav-item active" data-nav="home">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></span>
+            <span class="nav-label">Home</span>
+          </button>
+          <button class="nav-item" data-nav="projects">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></span>
+            <span class="nav-label">Projects</span>
+          </button>
+          <button class="nav-item" data-nav="games">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="14" r="1"/></svg></span>
+            <span class="nav-label">Games</span>
+          </button>
+          <button class="nav-item" data-nav="community">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+            <span class="nav-label">Community</span>
+          </button>
+          <button class="nav-item" data-nav="about">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>
+            <span class="nav-label">About</span>
+          </button>
+          <button class="nav-item" data-nav="contact">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg></span>
+            <span class="nav-label">Contact</span>
+          </button>
+          <button id="sidebar-profile-btn" class="nav-item" data-nav="profile" hidden>
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg></span>
+            <span class="nav-label">Me</span>
+          </button>
+          <button id="admin-nav-item" class="nav-item" data-nav="admin" hidden>
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+            <span class="nav-label">Admin</span>
+          </button>
+          <button class="nav-item" data-nav="settings">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+            <span class="nav-label">Settings</span>
+          </button>
       </nav>
 
-      <div class="sidebar-footer">
-        <div class="status-card">
-          <div class="status-row">
-            <span class="pulse-dot warning"></span>
-            <span class="mono-xs">Yohai Is a Dev</span>
-          </div>
-          <div class="status-sub mono-xs">GitHub Pages</div>
-        </div>
+      <div class="deck-actions">
+        <span id="current-page-title" class="visually-hidden">Home</span>
+        <button id="quick-search-btn" class="btn btn-ghost btn-sm" aria-label="Search projects">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+          <span class="deck-search-label">Search</span>
+        </button>
+        <button id="auth-open-btn" class="btn btn-primary btn-sm">Sign In</button>
+        <button id="topbar-auth-btn" class="btn btn-ghost btn-sm" hidden>My Account</button>
       </div>
-    </aside>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
     <!-- Main application -->
     <div class="main-wrapper">
 
-      <!-- Top navigation -->
-      <nav class="top-navbar glass-panel">
-        <div class="navbar-left">
-          <button id="sidebar-toggle-btn" class="icon-btn mobile-only" aria-label="Open navigation">☰</button>
-          <div class="breadcrumb">
-            <span class="breadcrumb-root mono-xs">~/yohai-dev</span>
-            <span class="breadcrumb-sep">/</span>
-            <span id="current-page-title" class="breadcrumb-current">home</span>
-          </div>
-        </div>
-
-        <div class="navbar-right">
-          <button id="quick-search-btn" class="btn btn-ghost btn-sm">
-            ⌕ Search Projects
-          </button>
-
-          <button id="auth-open-btn" class="btn btn-primary btn-sm">
-            Sign In
-          </button>
-
-          <button id="topbar-auth-btn" class="btn btn-ghost btn-sm" hidden>
-            My Account
-          </button>
-        </div>
-      </nav>
-
-      <!-- Main content -->
       <main id="main-content" class="content-area">
 
-        <!-- HOME -->
-        <section id="page-home" class="page-view active">
-          <div class="portfolio-hero">
-            <div class="portfolio-hero-copy">
-              <div class="portfolio-kicker"><span class="portfolio-kicker-mark"></span> DEVELOPER · CREATOR</div>
-              <p class="portfolio-index">A PERSONAL WORKSPACE / 2026</p>
-              <h1 class="portfolio-title">Ideas become<br><span>things you can use.</span></h1>
-              <p class="portfolio-intro">I'm Yohai. I build websites, tools and experiments — then bring the best of them together here.</p>
-              <div class="portfolio-actions">
-                <button class="portfolio-primary-action" data-nav="projects">Explore my projects <span aria-hidden="true">↗</span></button>
-                <button class="portfolio-secondary-action" data-nav="games">Visit the arcade <span aria-hidden="true">→</span></button>
+        <!-- HOME: a mixtape rack -->
+        <section id="page-home" class="page-view active" aria-labelledby="home-title">
+          <h1 id="home-title" class="visually-hidden">Yohai Is a Dev</h1>
+
+          <header class="rack-head">
+            <p class="home-greeting">I'm Yohai. I build websites, tools and experiments, then bring the best of them together here.</p>
+            <div class="side-switch" role="group" aria-label="Choose a side of the tape">
+              <button id="side-a" class="side-btn" type="button" aria-pressed="true"><strong>Side A</strong> Projects</button>
+              <button id="side-b" class="side-btn" type="button" aria-pressed="false"><strong>Side B</strong> Games</button>
+            </div>
+          </header>
+
+          <div id="deck" class="stage" role="group" aria-roledescription="tape player" aria-label="The tape in the player">
+            <div class="tape-wrap">
+              <div id="tape" class="tape" aria-hidden="true"></div>
+            </div>
+
+            <article id="deck-card" class="player-info" tabindex="-1" aria-live="polite">
+              <h2 id="card-name" class="card-name" dir="auto"></h2>
+              <p id="card-desc" class="card-desc" dir="auto"></p>
+              <figure id="card-shot" class="card-shot" hidden>
+                <img id="card-img" alt="" loading="lazy" decoding="async">
+              </figure>
+              <div class="card-actions">
+                <a id="card-open" class="play-btn" target="_blank" rel="noopener noreferrer" hidden>
+                  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10l9-5z" fill="currentColor"/></svg>
+                  Open project
+                </a>
+                <button id="card-go" class="play-btn" type="button" hidden></button>
               </div>
-              <div class="portfolio-proofline"><span class="portfolio-proof-dot"></span> Created and curated by Yohai</div>
-            </div>
-            <div class="portfolio-art" role="img" aria-label="Abstract geometric illustration representing connected ideas">
-              <div class="portfolio-art-orbit orbit-one"></div>
-              <div class="portfolio-art-orbit orbit-two"></div>
-              <div class="portfolio-art-core"><span>Y</span></div>
-              <div class="portfolio-art-node node-one"></div>
-              <div class="portfolio-art-node node-two"></div>
-              <div class="portfolio-art-node node-three"></div>
-              <div class="portfolio-art-caption"><span>FIG. 01</span><span>IDEA → BUILD → SHARE</span></div>
-            </div>
+            </article>
           </div>
 
-          <div class="portfolio-meta-strip">
-            <div><span class="portfolio-meta-label">FOCUS</span><strong>Web projects & experiments</strong></div>
-            <div><span class="portfolio-meta-label">TOOLKIT</span><strong>HTML · CSS · JavaScript · Supabase</strong></div>
-            <div><span class="portfolio-meta-label">PROJECTS</span><strong id="home-project-count">—</strong></div>
-          </div>
+          <ol id="deck-tabs" class="shelf" aria-label="Tapes on the shelf"></ol>
 
-          <section class="portfolio-work-section" aria-labelledby="featured-projects-title">
-            <div class="portfolio-section-heading">
-              <div>
-                <p class="portfolio-section-index">01 / SELECTED WORK</p>
-                <h2 id="featured-projects-title">A few things I've made.</h2>
-                <p>Projects and experiments, selected from the workshop.</p>
-              </div>
-              <button class="portfolio-text-link" data-nav="projects">All projects <span aria-hidden="true">↗</span></button>
-            </div>
-            <div id="home-featured-projects" class="cards-grid portfolio-featured-grid" aria-live="polite">
-              <div class="skeleton-card"></div>
-              <div class="skeleton-card"></div>
-              <div class="skeleton-card"></div>
-            </div>
-          </section>
-
-          <section class="portfolio-explore-row" aria-label="Explore more">
-            <button class="portfolio-explore-tile" data-nav="games">
-              <span class="portfolio-tile-number">02</span>
-              <span><strong>Play something</strong><small>Small games, quick challenges and interactive experiments.</small></span>
-              <span class="portfolio-tile-arrow" aria-hidden="true">↗</span>
+          <nav class="deck-controls" aria-label="Flip through tapes">
+            <button id="deck-back" class="pill-btn" type="button">
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10 1v10L1 6z" fill="currentColor"/></svg>
+              Previous tape
             </button>
-            <button class="portfolio-explore-tile" data-nav="about">
-              <span class="portfolio-tile-number">03</span>
-              <span><strong>Behind the builds</strong><small>Learn more about this site and the person making it.</small></span>
-              <span class="portfolio-tile-arrow" aria-hidden="true">↗</span>
+            <p id="deck-counter" class="deck-counter">Tape 1 of 1</p>
+            <button id="deck-next" class="pill-btn" type="button">
+              Next tape
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1v10l9-5z" fill="currentColor"/></svg>
             </button>
-          </section>
+          </nav>
         </section>
 
         <!-- PROJECTS -->
@@ -263,61 +198,24 @@
 
         <!-- GAMES -->
         <section id="page-games" class="page-view" hidden>
-          <div class="page-header-bar">
-            <div>
-              <h1 class="page-title">Cyber Arcade</h1>
-              <p class="page-subtitle">Six playable mini games.</p>
+          <div id="games-hub">
+            <div class="page-header-bar">
+              <div>
+                <h1 class="page-title">Arcade</h1>
+                <p class="page-subtitle">Six games made from scratch. Pick a tape and play.</p>
+              </div>
+              <button id="games-sound-btn" class="btn btn-ghost btn-sm" type="button" aria-pressed="true">Sound on</button>
             </div>
+            <div id="games-grid" class="games-grid"></div>
           </div>
 
-          <div class="games-grid">
-            <button class="game-select-card glass-panel" data-game="snake">
-              <div class="game-icon">🐍</div>
-              <h3>Neon Snake</h3>
-              <p>Collect energy and avoid obstacles.</p>
-              <span class="mono-xs">PLAY GAME →</span>
-            </button>
-
-            <button class="game-select-card glass-panel" data-game="memory">
-              <div class="game-icon">🧠</div>
-              <h3>Memory Match</h3>
-              <p>Find matching pairs.</p>
-              <span class="mono-xs">PLAY GAME →</span>
-            </button>
-
-            <button class="game-select-card glass-panel" data-game="reaction">
-              <div class="game-icon">⚡</div>
-              <h3>Reaction Test</h3>
-              <p>Test your reaction time.</p>
-              <span class="mono-xs">PLAY GAME →</span>
-            </button>
-
-            <button class="game-select-card glass-panel" data-game="clicker">
-              <div class="game-icon">🖱️</div>
-              <h3>Cyber Clicker</h3>
-              <p>Collect as many points as possible.</p>
-              <span class="mono-xs">PLAY GAME →</span>
-            </button>
-
-            <button class="game-select-card glass-panel" data-game="breakout">
-              <div class="game-icon">🧱</div>
-              <h3>Neon Breakout</h3>
-              <p>Break the blocks with your ball.</p>
-              <span class="mono-xs">PLAY GAME →</span>
-            </button>
-
-            <button class="game-select-card glass-panel" data-game="tictactoe">
-              <div class="game-icon">✕○</div>
-              <h3>Tic Tac Toe</h3>
-              <p>Play against another player.</p>
-              <span class="mono-xs">PLAY GAME →</span>
-            </button>
-          </div>
-
-          <div id="game-player" class="game-stage glass-panel" hidden>
+          <div id="game-player" class="game-stage" hidden>
             <div class="game-stage-topbar">
+              <button id="close-game-btn" class="btn btn-ghost btn-sm" type="button">
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10 1v10L1 6z" fill="currentColor"/></svg>
+                All games
+              </button>
               <h2 id="game-player-title">Game</h2>
-              <button id="close-game-btn" class="btn btn-ghost btn-sm">← Back to Games</button>
             </div>
             <div id="game-container" class="game-play-area"></div>
           </div>
@@ -484,16 +382,6 @@
               <h3>Visual Preferences</h3>
 
               <label class="setting-row">
-                <span>Neon Glow</span>
-                <input id="setting-neon-glow" type="checkbox" checked>
-              </label>
-
-              <label class="setting-row">
-                <span>Live Ticker</span>
-                <input id="setting-live-ticker" type="checkbox" checked>
-              </label>
-
-              <label class="setting-row">
                 <span>Compact Cards</span>
                 <input id="setting-compact-cards" type="checkbox">
               </label>
@@ -561,7 +449,7 @@
     <div class="modal-card glass-panel">
       <div class="modal-header">
         <h3>Add Project</h3>
-        <button class="icon-btn" data-close-modal="project-modal" aria-label="Close">✕</button>
+        <button class="icon-btn" data-close-modal="project-modal" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
 
       <form id="project-form" class="form-stack">
@@ -580,6 +468,11 @@
         <div class="form-group">
           <label for="project-url" class="form-label">Project URL</label>
           <input id="project-url" class="form-input" type="url" required>
+        </div>
+
+        <div class="form-group">
+          <label for="project-image" class="form-label">Screenshot URL (optional)</label>
+          <input id="project-image" class="form-input" type="url" placeholder="https://...">
         </div>
 
         <div class="form-group">
@@ -603,7 +496,7 @@
     <div class="modal-card glass-panel">
       <div class="modal-header">
         <h3 id="confirm-title">Confirm Action</h3>
-        <button class="icon-btn" data-close-modal="confirm-modal" aria-label="Close">✕</button>
+        <button class="icon-btn" data-close-modal="confirm-modal" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
 
       <p id="confirm-message">Are you sure?</p>

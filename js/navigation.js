@@ -121,25 +121,6 @@ export function initializeNavigation() {
     });
   });
 
-  document.getElementById('sidebar-toggle-btn')
-    ?.addEventListener('click', () => {
-      const sidebar = document.getElementById('app-sidebar');
-      const backdrop = document.getElementById('sidebar-backdrop');
-
-      const isOpen = sidebar?.classList.toggle('open') || false;
-
-      backdrop?.classList.toggle('visible', isOpen);
-
-      document.getElementById('sidebar-toggle-btn')
-        ?.setAttribute('aria-expanded', String(isOpen));
-    });
-
-  document.getElementById('sidebar-close-btn')
-    ?.addEventListener('click', closeSidebar);
-
-  document.getElementById('sidebar-backdrop')
-    ?.addEventListener('click', closeSidebar);
-
   document.getElementById('sidebar-profile-btn')
     ?.addEventListener('click', () => navigateTo('profile'));
 
