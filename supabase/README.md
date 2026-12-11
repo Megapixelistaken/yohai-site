@@ -19,3 +19,11 @@ UPDATE public.profiles
 SET role = 'owner'
 WHERE id = 'YOUR-USER-UUID-HERE';
 ```
+
+
+## Contact Form Inbox
+
+Run `05_contact_messages.sql` in the Supabase SQL Editor after the core setup. It creates the private contact inbox:
+- Visitors can submit a name, email address and message without signing in.
+- Only authenticated Admin/Owner accounts can read or delete messages.
+- Messages appear in **Admin Panel → Messages**.
