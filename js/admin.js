@@ -101,6 +101,7 @@ export function switchAdminTab(tabName) {
   if (tabName === 'projects') loadAdminProjects();
   if (tabName === 'users') loadAdminUsers();
   if (tabName === 'posts') loadAdminPosts();
+  if (tabName === 'messages') loadContactMessages();
   if (tabName === 'settings') loadGlobalSiteSettings();
 }
 
@@ -490,7 +491,77 @@ export function initializeAdmin() {
   element('site-settings-form')
     ?.addEventListener('submit', saveGlobalSiteSettings);
 
+  element('refresh-contact-messages-btn')
+    ?.addEventListener('click', loadContactMessages);
+
   if (getAuthState()?.isStaff) {
     refreshAdminDashboard();
+  }
+}
+
+
+export async function loadContactMessages() {
+  if (!requireStaff()) return;
+
+  const container = element('admin-contact-messages-list');
+  if (!container) return;
+  showLoading(container, 'Loading contact messages...');
+
+  try {
+    const { data, error } = await getSupabase()
+      .from('contact_messages')
+      .select('id, name, email, message, created_at')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    if (!data?.length) {
+      showEmpty(container, 'No contact messages yet.');
+      return;
+    }
+
+    container.replaceChildren();
+    data.forEach((message) => {
+      const row = document.createElement('article');
+      row.className = 'admin-list-row contact-message-row';
+
+      const details = document.createElement('div');
+      details.className = 'contact-message-details';
+      details.append(
+        makeText('strong', message.name || 'Anonymous'),
+        makeText('a', message.email || '', 'contact-message-email'),
+        makeText('p', message.message || ''),
+        makeText('small', message.created_at ? new Date(message.created_at).toLocaleString() : '')
+      );
+
+      const emailLink = details.querySelector('a');
+      if (emailLink) {
+        emailLink.href = `mailto:${encodeURIComponent(message.email || '')}`;
+      }
+
+      const deleteButton = makeButton('Delete', async () => {
+        if (!window.confirm('Delete this contact message?')) return;
+        deleteButton.disabled = true;
+        try {
+          const { error: deleteError } = await getSupabase()
+            .from('contact_messages')
+            .delete()
+            .eq('id', message.id);
+          if (deleteError) throw deleteError;
+          showToast('Message deleted.', 'success');
+          await loadContactMessages();
+        } catch (error) {
+          console.error('Contact message deletion failed:', error);
+          showToast(error.message || 'Could not delete message.', 'error');
+          deleteButton.disabled = false;
+        }
+      }, 'btn btn-danger btn-sm');
+
+      row.append(details, deleteButton);
+      container.appendChild(row);
+    });
+  } catch (error) {
+    console.error('Contact messages loading failed:', error);
+    showEmpty(container, error.message || 'Could not load contact messages.');
+    showToast(error.message || 'Could not load contact messages.', 'error');
   }
 }
