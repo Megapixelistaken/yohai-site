@@ -14,7 +14,8 @@ const PAGE_TITLES = {
   profile: 'My Profile',
   admin: 'Admin Panel',
   settings: 'Settings',
-  about: 'About'
+  about: 'About',
+  contact: 'Contact'
 };
 
 let currentPage = 'home';
